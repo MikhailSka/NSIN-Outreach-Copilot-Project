@@ -1,0 +1,1 @@
+export { GoalFitBadge } from "./GoalFitBadge";

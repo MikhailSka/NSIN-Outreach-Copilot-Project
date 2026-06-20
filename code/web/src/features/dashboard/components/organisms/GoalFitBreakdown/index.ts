@@ -1,0 +1,1 @@
+export { GoalFitBreakdown } from "./GoalFitBreakdown";

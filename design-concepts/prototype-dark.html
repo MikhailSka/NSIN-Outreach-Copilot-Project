@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Outreach Copilot — Phantom Dark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* ===== Phantom Dark — single violet accent over dark-neutral ===== */
+    /* Every former indigo/blue/purple/teal token now resolves to ONE violet
+       so the JS-referenced names keep working but the UI reads monochrome. */
+    --violet: #AB9FF2;
+    --violet-bright: #7C5CFF;
+
+    --indigo: #AB9FF2;
+    --indigo-600: #9B8CF0;
+    --indigo-700: #C6BCFF;            /* "accent text" on dark */
+    --blue: #AB9FF2;
+    --blue-600: #C6BCFF;
+    --accent-grad: linear-gradient(135deg, #7C5CFF 0%, #AB9FF2 100%);
+    --accent-grad-soft: linear-gradient(135deg, rgba(124,92,255,.18) 0%, rgba(171,159,242,.10) 100%);
+    --ai-grad: linear-gradient(150deg, rgba(124,92,255,.20) 0%, rgba(171,159,242,.06) 55%, rgba(255,255,255,.03) 100%);
+
+    --indigo-50: rgba(171,159,242,.12);   /* violet-glass fill */
+    --indigo-100: rgba(171,159,242,.20);
+    --indigo-200: rgba(171,159,242,.34);
+
+    /* Semantic colors — kept MUTED and used only where meaning is real */
+    --green: #34D399;
+    --green-50: rgba(52,211,153,.14);
+    --green-700: #8FE9C4;
+    --amber: #FBBF24;
+    --amber-50: rgba(251,191,36,.14);
+    --amber-700: #F4D58A;
+    --red: #FB7185;
+    --red-50: rgba(244,63,94,.14);
+    --red-700: #FFB3BD;
+    /* purple/teal collapse onto the single violet accent (mono pipeline) */
+    --purple: #AB9FF2;
+    --purple-50: rgba(171,159,242,.12);
+    --purple-700: #C6BCFF;
+    --teal: #AB9FF2;
+    --teal-50: rgba(171,159,242,.12);
+    --teal-700: #C6BCFF;
+
+    /* Dark surfaces / glass */
+    --bg: #120F1C;
+    --bg-2: rgba(255,255,255,.05);     /* used as inset tracks / muted fills */
+    --surface: rgba(255,255,255,.04);  /* glass card fill */
+    --surface-2: rgba(255,255,255,.025);
+    --ink: #ECE9FB;
+    --ink-2: #D6D2EC;
+    --muted: #A39FC9;
+    --muted-2: #807CA8;
+    --line: rgba(171,159,242,.16);
+    --line-2: rgba(171,159,242,.22);
+
+    --radius-sm: 10px;
+    --radius: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 22px;
+    --radius-pill: 999px;
+
+    --shadow-1: 0 1px 2px rgba(0,0,0,.40), 0 8px 24px -18px rgba(0,0,0,.80);
+    --shadow-2: 0 10px 30px -18px rgba(0,0,0,.85), 0 2px 8px rgba(0,0,0,.40);
+    --shadow-3: 0 18px 50px -24px rgba(0,0,0,.90), 0 6px 18px rgba(0,0,0,.55);
+    --shadow-accent: 0 10px 30px -10px rgba(124,92,255,.55), inset 0 1px 0 rgba(255,255,255,.25);
+
+    --ease: cubic-bezier(.22,.61,.36,1);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-size: 14px; line-height: 1.5;
+  }
+  body {
+    background-image:
+      radial-gradient(900px 600px at 88% -10%, rgba(124,92,255,.22), transparent 60%),
+      radial-gradient(700px 500px at -5% 8%, rgba(171,159,242,.10), transparent 55%),
+      linear-gradient(180deg, #14101F 0%, var(--bg) 42%, #0E0B16 100%);
+    background-attachment: fixed;
+  }
+
+  a { text-decoration: none; color: inherit; }
+  button { font-family: inherit; }
+
+  .icon { width: 20px; height: 20px; display: inline-block; vertical-align: middle; flex: none; }
+  .icon-sm { width: 18px; height: 18px; }
+  .icon-xs { width: 15px; height: 15px; }
+
+  ::selection { background: rgba(124,92,255,.40); color: #fff; }
+
+  /* scrollbar */
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-thumb { background: rgba(171,159,242,.22); border-radius: 99px; border: 3px solid transparent; background-clip: padding-box; }
+  *::-webkit-scrollbar-thumb:hover { background: rgba(171,159,242,.34); background-clip: padding-box; border: 3px solid transparent; }
+
+  /* ===================== APP BAR ===================== */
+  .appbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(18,15,28,.72);
+    backdrop-filter: saturate(160%) blur(18px);
+    -webkit-backdrop-filter: saturate(160%) blur(18px);
+    border-bottom: 1px solid var(--line);
+  }
+  .appbar-inner {
+    max-width: 1280px; margin: 0 auto; height: 66px;
+    padding: 0 24px; display: flex; align-items: center; gap: 22px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; flex: none; }
+  .logo-mark {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: var(--accent-grad);
+    display: grid; place-items: center;
+    box-shadow: var(--shadow-accent);
+    position: relative; overflow: hidden;
+  }
+  .logo-mark::after { content:""; position:absolute; inset:0; background: linear-gradient(135deg, rgba(255,255,255,.35), transparent 50%); }
+  .logo-mark svg { width: 22px; height: 22px; color: #fff; position: relative; }
+  .brand-name { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; color: var(--ink); }
+
+  .nav { position: relative; display: flex; align-items: center; gap: 2px; margin-left: 6px; }
+  .nav button {
+    position: relative; border: none; background: transparent; cursor: pointer;
+    padding: 9px 15px; border-radius: var(--radius-pill);
+    font-size: 14px; font-weight: 500; color: var(--muted);
+    transition: color .2s var(--ease), background .2s var(--ease); z-index: 1;
+  }
+  .nav button:hover { color: var(--ink-2); }
+  .nav button.active { color: var(--indigo-700); }
+  .nav-indicator {
+    position: absolute; top: 0; height: 100%;
+    background: rgba(171,159,242,.14); border-radius: var(--radius-pill);
+    box-shadow: inset 0 0 0 1px var(--line), 0 0 18px -6px rgba(124,92,255,.55);
+    transition: left .32s var(--ease), width .32s var(--ease); z-index: 0;
+  }
+
+  .appbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+
+  .btn {
+    font-size: 14px; font-weight: 600; border: none; cursor: pointer;
+    border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: 8px;
+    transition: box-shadow .2s var(--ease), background .2s var(--ease), transform .08s var(--ease), opacity .2s;
+    white-space: nowrap;
+  }
+  .btn:active { transform: translateY(1px) scale(.99); }
+  .btn:disabled { cursor: default; opacity: .75; }
+  .btn-primary {
+    background: var(--accent-grad); color: #fff; padding: 10px 18px;
+    box-shadow: var(--shadow-accent); position: relative; overflow: hidden;
+  }
+  .btn-primary::after { content:""; position:absolute; inset:0; background: linear-gradient(180deg, rgba(255,255,255,.18), transparent 60%); }
+  .btn-primary:hover { box-shadow: 0 14px 40px -10px rgba(124,92,255,.70), inset 0 1px 0 rgba(255,255,255,.30); filter: brightness(1.05); }
+  .btn-tonal { background: var(--indigo-50); color: var(--indigo-700); padding: 9px 16px; }
+  .btn-tonal:hover { background: var(--indigo-100); }
+  .btn-ghost { background: transparent; color: var(--ink-2); padding: 9px 14px; }
+  .btn-ghost:hover { background: var(--bg-2); }
+  .btn-outline { background: var(--surface); color: var(--ink-2); padding: 9px 16px; border: 1px solid var(--line-2); }
+  .btn-outline:hover { background: var(--surface-2); border-color: var(--indigo-200); color: var(--indigo-700); }
+
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+    color: var(--muted); cursor: pointer; background: transparent; border: none;
+    transition: background .18s var(--ease), color .18s var(--ease);
+  }
+  .icon-btn:hover { background: var(--bg-2); color: var(--ink-2); }
+
+  .avatar { border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; flex: none; letter-spacing: .2px; }
+  .avatar-user {
+    width: 38px; height: 38px; font-size: 13px;
+    background: linear-gradient(140deg, #5B4DBE, #8E7BE8); cursor: pointer;
+    border: 1px solid rgba(171,159,242,.45); box-shadow: 0 0 0 3px rgba(171,159,242,.10);
+    transition: transform .18s var(--ease);
+  }
+  .avatar-user:hover { transform: scale(1.05); }
+
+  /* ===================== PAGE / SCREENS ===================== */
+  .page { max-width: 1280px; margin: 0 auto; padding: 28px 24px 64px; }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: screenIn .42s var(--ease); }
+  @keyframes screenIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+  .page-title { font-size: 27px; font-weight: 700; letter-spacing: -0.5px; margin: 0; color: var(--ink); }
+  .page-sub { font-size: 14px; color: var(--muted); margin: 5px 0 0; }
+  .sync-meta { font-size: 12.5px; color: var(--muted-2); display: flex; align-items: center; gap: 7px; font-weight: 500; }
+  .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--green-50); }
+  .dot-live.pulse { animation: livePulse 1.6s ease-in-out infinite; }
+  @keyframes livePulse { 0%,100%{ box-shadow: 0 0 0 3px var(--green-50);} 50%{ box-shadow: 0 0 0 6px rgba(22,163,74,.12);} }
+
+  /* ===================== STAT CARDS ===================== */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 26px; }
+  .stat {
+    position: relative; overflow: hidden;
+    background: var(--surface); border-radius: var(--radius-lg); padding: 20px;
+    box-shadow: var(--shadow-1); border: 1px solid var(--line);
+    backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+    transition: box-shadow .26s var(--ease), transform .26s var(--ease), border-color .26s var(--ease);
+    cursor: default; opacity: 0; animation: cardRise .5s var(--ease) forwards;
+  }
+  .stat::before { content:""; position:absolute; inset:0; background: radial-gradient(140px 90px at 100% 0%, rgba(171,159,242,.10), transparent 70%); pointer-events:none; }
+  .stat:nth-child(1){ animation-delay: .04s; }
+  .stat:nth-child(2){ animation-delay: .10s; }
+  .stat:nth-child(3){ animation-delay: .16s; }
+  .stat:nth-child(4){ animation-delay: .22s; }
+  @keyframes cardRise { from{ opacity:0; transform: translateY(14px);} to{ opacity:1; transform: translateY(0);} }
+  .stat:hover { box-shadow: var(--shadow-2); transform: translateY(-3px); border-color: var(--indigo-200); }
+  .stat-top { display: flex; align-items: center; justify-content: space-between; }
+  .stat-ico { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; position: relative; z-index: 1; }
+  .stat-ico svg { width: 23px; height: 23px; }
+  /* ONE consistent violet-glass icon treatment for every stat / card-head icon */
+  .ico-indigo, .ico-green, .ico-amber, .ico-purple, .ico-red,
+  .sh-ico.ico-indigo, .sh-ico.ico-green, .sh-ico.ico-purple, .sc-ico.ico-purple, .sc-ico.ico-red {
+    background: rgba(171,159,242,.12); color: var(--violet); border: 1px solid var(--line);
+  }
+  .stat-label { font-size: 13px; font-weight: 500; color: var(--muted); margin: 16px 0 3px; }
+  .stat-num { font-size: 36px; font-weight: 700; letter-spacing: -1.2px; color: var(--ink); line-height: 1.05; }
+  .stat-trend { font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; margin-top: 9px; }
+  .stat-trend svg { width: 15px; height: 15px; }
+  .trend-up { color: var(--green-700); }
+  .trend-flat { color: var(--muted); }
+  .trend-alert { color: var(--red-700); }
+
+  /* ===================== NEEDS REPLY STRIP ===================== */
+  .section-label { font-size: 13px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; color: var(--muted-2); margin: 0 0 13px; display: flex; align-items: center; gap: 8px; }
+  .section-label .pill-count { background: var(--red-50); color: var(--red-700); font-size: 11px; padding: 2px 8px; border-radius: 99px; letter-spacing: 0; }
+  .nr-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 30px; }
+  .nr-card {
+    background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--red);
+    border-radius: var(--radius); padding: 15px 17px; cursor: pointer;
+    box-shadow: var(--shadow-1); position: relative; overflow: hidden;
+    transition: transform .22s var(--ease), box-shadow .22s var(--ease), border-color .22s var(--ease);
+  }
+  .nr-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+  .nr-card-top { display: flex; align-items: center; gap: 11px; }
+  .nr-card .co-avatar { width: 38px; height: 38px; font-size: 13px; }
+  .nr-card .nr-co { font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .nr-card .nr-role { font-size: 12px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
+  .nr-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 13px; }
+  .nr-waiting { font-size: 11.5px; color: var(--red-700); font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+  .nr-waiting svg { width: 13px; height: 13px; }
+  .nr-open { font-size: 12px; font-weight: 600; color: var(--indigo); display: inline-flex; align-items: center; gap: 3px; transition: gap .18s var(--ease); }
+  .nr-card:hover .nr-open { gap: 7px; }
+
+  /* ===================== MAIN GRID ===================== */
+  .main-grid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(330px, 1fr); gap: 22px; align-items: start; }
+
+  .card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); border: 1px solid var(--line); overflow: hidden; backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--line); gap: 12px; }
+  .card-head h2 { font-size: 17px; font-weight: 700; margin: 0; letter-spacing: -0.2px; color: var(--ink); }
+  .card-head .sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  .seg { display: inline-flex; background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 3px; position: relative; }
+  .seg button {
+    border: none; background: transparent; cursor: pointer; position: relative; z-index: 1;
+    font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 6px 14px; border-radius: var(--radius-pill);
+    transition: color .2s var(--ease);
+  }
+  .seg button.on { color: #fff; }
+  .seg-thumb { position: absolute; top: 3px; height: calc(100% - 6px); background: rgba(171,159,242,.16); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--line); transition: left .28s var(--ease), width .28s var(--ease); z-index: 0; }
+
+  /* ===================== CONVERSATION ROWS ===================== */
+  .conv-list { position: relative; }
+  .conv-row {
+    display: grid; grid-template-columns: 48px minmax(0, 1.6fr) minmax(0, 1.15fr) 132px auto;
+    align-items: center; gap: 16px; padding: 15px 22px; border-bottom: 1px solid var(--line);
+    cursor: pointer; transition: background .16s var(--ease); position: relative;
+  }
+  .conv-row:last-child { border-bottom: none; }
+  .conv-row::before { content:""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--indigo); transform: scaleY(0); transition: transform .2s var(--ease); transform-origin: center; }
+  .conv-row:hover { background: var(--surface-2); }
+  .conv-row:hover::before { transform: scaleY(1); }
+  .conv-row.hidden-row { display: none; }
+
+  .co-avatar { width: 44px; height: 44px; font-size: 14px; border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.16); }
+  /* ONE consistent neutral/violet-glass avatar treatment — no rainbow */
+  .av-pt, .av-wf, .av-bm, .av-ex, .av-in, .av-mb, .av-gh, .av-ew {
+    background: linear-gradient(140deg, rgba(124,92,255,.42), rgba(91,77,190,.55));
+    color: #EDEAFB;
+  }
+
+  .co-main { min-width: 0; }
+  .co-company { font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .co-role { font-size: 13px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .co-recruiter { min-width: 0; }
+  .co-rec-name { font-size: 13.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .co-rec-mail { font-size: 12px; color: var(--muted-2); display: flex; align-items: center; gap: 5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .co-rec-mail svg { width: 13px; height: 13px; flex: none; }
+  .co-meta { display: flex; align-items: center; gap: 13px; justify-self: end; }
+
+  /* Stage badges: ONE subtle monochrome dark-glass pill + tiny status dot */
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: var(--radius-pill); white-space: nowrap; letter-spacing: .1px;
+    background: rgba(255,255,255,.05); color: var(--muted); border: 1px solid var(--line); }
+  .chip .chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted-2); }
+  /* the "current/active" stages get a faint violet dot so progress still reads */
+  .chip-new .chip-dot, .chip-replied .chip-dot, .chip-screening .chip-dot,
+  .chip-in_conversation .chip-dot, .chip-researching .chip-dot,
+  .chip-interview .chip-dot, .chip-offer .chip-dot { background: var(--violet); box-shadow: 0 0 6px rgba(171,159,242,.7); }
+
+  .needs-reply { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--red-700); background: var(--red-50); border: 1px solid rgba(244,63,94,.40); box-shadow: 0 0 14px -4px rgba(244,63,94,.5); padding: 4px 9px; border-radius: var(--radius-pill); }
+  .needs-reply svg { width: 13px; height: 13px; }
+
+  .fit { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .fit-good  { background: var(--green); box-shadow: 0 0 0 3px var(--green-50); }
+  .fit-maybe { background: var(--amber); box-shadow: 0 0 0 3px var(--amber-50); }
+  .fit-low   { background: var(--muted-2); box-shadow: 0 0 0 3px var(--bg-2); }
+
+  .co-date { font-size: 12.5px; color: var(--muted); font-weight: 600; min-width: 46px; text-align: right; white-space: nowrap; }
+  .stage-cell { display: flex; justify-content: flex-start; }
+  .marker-cell { min-width: 104px; display: flex; justify-content: flex-start; }
+
+  /* ===================== SIDE COLUMN (dashboard) ===================== */
+  .side-col { display: flex; flex-direction: column; gap: 22px; }
+
+  .ai-card { background: var(--ai-grad), var(--surface); border-radius: var(--radius-lg); box-shadow: 0 24px 60px -26px rgba(124,92,255,.55), var(--shadow-2); overflow: hidden; border: 1px solid var(--indigo-200); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%); }
+  .ai-head { background: linear-gradient(150deg, rgba(124,92,255,.22), rgba(171,159,242,.05) 70%); padding: 18px 20px 16px; border-bottom: 1px solid var(--line); position: relative; }
+  .ai-tag { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, var(--violet-bright), var(--violet)); color: #fff; font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: var(--radius-pill); box-shadow: 0 6px 18px -6px rgba(124,92,255,.7); letter-spacing: .3px; }
+  .ai-tag svg { width: 14px; height: 14px; }
+  .ai-head h3 { font-size: 15px; font-weight: 700; margin: 12px 0 2px; color: var(--ink); }
+  .ai-head .ai-for { font-size: 12.5px; color: var(--muted); }
+  .ai-head .ai-for b { color: var(--ink-2); font-weight: 600; }
+
+  .ai-body { padding: 18px 20px 20px; }
+  .ai-context { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px dashed var(--line-2); }
+  .ai-context .co-avatar { width: 36px; height: 36px; font-size: 13px; }
+  .ai-context .who { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .ai-context .what { font-size: 12px; color: var(--muted); }
+
+  .ai-draft { background: rgba(18,15,28,.55); border: 1px solid var(--line); border-left: 3px solid var(--violet); border-radius: var(--radius); padding: 14px 16px; font-size: 13.5px; line-height: 1.65; color: var(--ink-2); min-height: 92px; }
+  .ai-draft p { margin: 0 0 9px; }
+  .ai-draft p:last-child { margin-bottom: 0; }
+  .typing-caret { display: inline-block; width: 2px; height: 15px; background: var(--indigo); vertical-align: -2px; margin-left: 1px; animation: blink 1s steps(2) infinite; border-radius: 1px; }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+
+  .ai-foot { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+  .ai-foot .btn { flex: 1; justify-content: center; padding: 11px 14px; }
+  .ai-note { font-size: 11.5px; color: var(--muted-2); margin-top: 13px; display: flex; align-items: center; gap: 6px; }
+  .ai-note svg { width: 13px; height: 13px; flex: none; }
+
+  .mini-card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); border: 1px solid var(--line); padding: 20px; backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+  .mini-card h3 { font-size: 14px; font-weight: 700; margin: 0 0 16px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  .mini-card h3 svg { width: 18px; height: 18px; color: var(--muted); }
+  .bar-row { margin-bottom: 14px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; }
+  .bar-top .lbl { color: var(--ink-2); font-weight: 600; display: flex; align-items: center; gap: 7px; }
+  .bar-top .lbl .sw { width: 9px; height: 9px; border-radius: 3px; }
+  .bar-top .val { color: var(--muted); font-weight: 700; }
+  .bar-track { height: 8px; background: var(--bg-2); border-radius: var(--radius-pill); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: var(--radius-pill); width: 0; transition: width 1s var(--ease); }
+
+  .footer-note { text-align: center; font-size: 12px; color: var(--muted-2); margin-top: 36px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 500; }
+  .footer-note svg { width: 14px; height: 14px; }
+
+  /* ===================== CONVERSATION DETAIL ===================== */
+  .detail-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+  .back-btn { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); display: grid; place-items: center; cursor: pointer; color: var(--ink-2); flex: none; transition: all .18s var(--ease); box-shadow: var(--shadow-1); }
+  .back-btn:hover { background: var(--indigo-50); border-color: var(--indigo-200); color: var(--indigo-700); transform: translateX(-2px); }
+  .back-btn svg { width: 20px; height: 20px; }
+  .detail-id { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .detail-id .co-avatar { width: 52px; height: 52px; font-size: 17px; }
+  .detail-title { font-size: 23px; font-weight: 700; letter-spacing: -0.4px; margin: 0; color: var(--ink); }
+  .detail-role { font-size: 14px; color: var(--muted); margin: 3px 0 0; }
+  .detail-badges { display: flex; align-items: center; gap: 10px; margin-top: 11px; flex-wrap: wrap; }
+  .detail-rec { font-size: 13px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  .detail-rec .sep { color: var(--line-2); }
+  .detail-rec svg { width: 14px; height: 14px; color: var(--muted-2); }
+  .fit-chip { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; padding: 5px 12px 5px 10px; border-radius: var(--radius-pill); }
+  .fit-chip.good { background: var(--green-50); color: var(--green-700); }
+  .fit-chip.maybe { background: var(--amber-50); color: var(--amber-700); }
+  .fit-chip.low { background: var(--bg-2); color: var(--muted); }
+  .fit-chip .fit { width: 9px; height: 9px; box-shadow: none; }
+
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 22px; align-items: start; }
+  .detail-col { display: flex; flex-direction: column; gap: 20px; }
+
+  /* collapsible soft cards */
+  .soft-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); overflow: hidden; backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+  .soft-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; cursor: pointer; user-select: none; transition: background .16s var(--ease); }
+  .soft-head:hover { background: var(--surface-2); }
+  .soft-head .sh-left { display: flex; align-items: center; gap: 10px; }
+  .soft-head .sh-ico { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+  .soft-head .sh-ico svg { width: 17px; height: 17px; }
+  .soft-head h3 { font-size: 15px; font-weight: 700; margin: 0; color: var(--ink); letter-spacing: -0.1px; }
+  .soft-head .sh-sub { font-size: 12px; color: var(--muted-2); margin-top: 1px; font-weight: 500; }
+  .chevron { width: 20px; height: 20px; color: var(--muted-2); transition: transform .28s var(--ease); flex: none; }
+  .soft-card.collapsed .chevron { transform: rotate(-90deg); }
+  .soft-body { padding: 0 20px 20px; }
+  .soft-card.collapsed .soft-body { display: none; }
+
+  /* AI hero card in detail */
+  .hero-ai { border: 1px solid var(--indigo-200); box-shadow: 0 24px 60px -28px rgba(124,92,255,.5), var(--shadow-2); }
+  .hero-ai .soft-head { background: linear-gradient(150deg, rgba(124,92,255,.22), rgba(171,159,242,.05) 70%); border-bottom: 1px solid var(--line); }
+  .hero-ai .soft-head:hover { background: linear-gradient(150deg, rgba(124,92,255,.26), rgba(171,159,242,.06) 70%); filter: brightness(1.02); }
+  .hero-ai .sh-ico { background: linear-gradient(135deg, var(--violet-bright), var(--violet)); color: #fff; box-shadow: 0 6px 18px -6px rgba(124,92,255,.7); }
+  .hero-ai .soft-body { padding-top: 18px; }
+
+  .tone-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tone-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  .tone-seg { display: inline-flex; background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 3px; position: relative; }
+  .tone-seg button { border: none; background: transparent; cursor: pointer; position: relative; z-index: 1; font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 7px 16px; border-radius: var(--radius-pill); transition: color .2s var(--ease); }
+  .tone-seg button.on { color: #fff; }
+  .tone-thumb { position: absolute; top: 3px; height: calc(100% - 6px); background: rgba(171,159,242,.16); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--line); transition: left .28s var(--ease), width .28s var(--ease); z-index: 0; }
+
+  .draft-box { background: rgba(18,15,28,.55); border: 1px solid var(--line); border-left: 3px solid var(--violet); border-radius: var(--radius); padding: 16px 18px; font-size: 14px; line-height: 1.7; color: var(--ink-2); min-height: 120px; transition: border-color .2s var(--ease); }
+  .draft-box p { margin: 0 0 11px; }
+  .draft-box p:last-child { margin-bottom: 0; }
+  .draft-box.editing { border-color: var(--indigo-200); box-shadow: 0 0 0 3px var(--indigo-50); }
+  .draft-edit { width: 100%; border: none; background: transparent; resize: vertical; font-family: inherit; font-size: 14px; line-height: 1.7; color: var(--ink-2); min-height: 130px; outline: none; }
+
+  .detail-actions { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .detail-actions .btn { padding: 11px 18px; }
+  .btn-send { flex: 1.3; justify-content: center; min-width: 150px; }
+  .btn-regen, .btn-edit2 { justify-content: center; }
+  .ai-meta-note { font-size: 11.5px; color: var(--muted-2); margin-top: 13px; display: flex; align-items: center; gap: 6px; }
+  .ai-meta-note svg { width: 13px; height: 13px; }
+
+  .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+  .spinner.dark { border: 2px solid var(--indigo-100); border-top-color: var(--indigo); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* extracted details grid */
+  .ext-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 22px; }
+  .ext-item { min-width: 0; }
+  .ext-k { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--muted-2); margin-bottom: 4px; }
+  .ext-v { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .ext-v.muted { color: var(--muted-2); font-weight: 500; font-style: italic; }
+  .ext-full { grid-column: 1 / -1; }
+  .stack-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .stack-chip { font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: var(--radius-pill); background: var(--indigo-50); color: var(--indigo-700); border: 1px solid var(--indigo-100); }
+
+  /* brief bullets */
+  .brief-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 13px; }
+  .brief-list li { display: flex; gap: 11px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+  .brief-ico { width: 22px; height: 22px; border-radius: 7px; background: var(--indigo-50); color: var(--indigo); display: grid; place-items: center; flex: none; margin-top: 1px; }
+  .brief-ico svg { width: 13px; height: 13px; }
+
+  /* thread bubbles */
+  .thread { display: flex; flex-direction: column; gap: 16px; }
+  .msg { display: flex; gap: 10px; max-width: 86%; animation: bubbleIn .4s var(--ease); }
+  @keyframes bubbleIn { from{ opacity:0; transform: translateY(8px);} to{ opacity:1; transform: translateY(0);} }
+  .msg.inbound { align-self: flex-start; }
+  .msg.outbound { align-self: flex-end; flex-direction: row-reverse; }
+  .msg .m-av { width: 32px; height: 32px; font-size: 11px; flex: none; }
+  .m-av.out { background: var(--accent-grad); }
+  .bubble { border-radius: 16px; padding: 11px 15px; font-size: 13.5px; line-height: 1.6; }
+  .msg.inbound .bubble { background: rgba(255,255,255,.05); border: 1px solid var(--line); border-top-left-radius: 5px; color: var(--ink-2); }
+  .msg.outbound .bubble { background: var(--accent-grad); color: #fff; border-top-right-radius: 5px; box-shadow: var(--shadow-accent); }
+  .m-time { font-size: 11px; color: var(--muted-2); margin-top: 6px; font-weight: 500; }
+  .msg.outbound .m-time { text-align: right; }
+  .m-name { font-size: 11.5px; font-weight: 700; margin-bottom: 4px; color: var(--ink); }
+  .msg.outbound .m-name { color: var(--indigo-700); text-align: right; }
+
+  /* stage pills row */
+  .stage-track { display: flex; align-items: center; gap: 0; margin-top: 4px; }
+  .stage-pill { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; padding: 4px 0; }
+  .stage-pill .sp-dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.05); border: 2px solid var(--line-2); color: var(--muted-2); font-size: 13px; font-weight: 700; z-index: 1; transition: all .3s var(--ease); }
+  .stage-pill .sp-label { font-size: 12px; font-weight: 600; color: var(--muted-2); transition: color .3s var(--ease); }
+  .stage-pill .sp-line { position: absolute; top: 19px; left: 50%; width: 100%; height: 2px; background: var(--line-2); z-index: 0; transition: background .3s var(--ease); }
+  .stage-pill:last-child .sp-line { display: none; }
+  .stage-pill.done .sp-dot { background: var(--green); border-color: var(--green); color: #fff; }
+  .stage-pill.done .sp-label { color: var(--green-700); }
+  .stage-pill.done .sp-line { background: var(--green); }
+  .stage-pill.current .sp-dot { background: var(--accent-grad); border-color: var(--indigo); color: #fff; box-shadow: 0 0 0 5px var(--indigo-50); transform: scale(1.08); }
+  .stage-pill.current .sp-label { color: var(--indigo-700); font-weight: 700; }
+  .stage-pill.just-advanced .sp-dot { animation: pop .5s var(--ease); }
+  @keyframes pop { 0%{transform:scale(.8);} 55%{transform:scale(1.22);} 100%{transform:scale(1.08);} }
+  .stage-hint { font-size: 12px; color: var(--muted); margin-top: 16px; text-align: center; }
+  .stage-hint b { color: var(--ink-2); }
+
+  /* side panel cards in detail */
+  .panel-mini { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: 18px 20px; backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+  .panel-mini h4 { font-size: 13px; font-weight: 700; margin: 0 0 14px; color: var(--ink); display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: .3px; }
+  .panel-mini h4 svg { width: 16px; height: 16px; color: var(--muted); }
+  .verdict-box { display: flex; align-items: center; gap: 13px; padding: 14px; border-radius: var(--radius); background: var(--green-50); margin-bottom: 14px; }
+  .verdict-box .vb-ico { width: 38px; height: 38px; border-radius: 11px; background: var(--green); color: #fff; display: grid; place-items: center; flex: none; }
+  .verdict-box .vb-ico svg { width: 20px; height: 20px; }
+  .verdict-box .vb-title { font-size: 14px; font-weight: 700; color: var(--green-700); }
+  .verdict-box .vb-sub { font-size: 12px; color: var(--green-700); opacity: .85; margin-top: 1px; }
+  .flag-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; font-size: 13px; color: var(--ink-2); border-top: 1px dashed var(--line); }
+  .flag-row:first-of-type { border-top: none; }
+  .flag-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; flex: none; text-transform: uppercase; letter-spacing: .3px; }
+  .flag-badge.info { background: var(--indigo-50); color: var(--indigo-700); }
+  .flag-badge.warn { background: var(--amber-50); color: var(--amber-700); }
+
+  /* timeline in side panel */
+  .tl { position: relative; padding-left: 8px; }
+  .tl-item { display: flex; gap: 12px; padding-bottom: 16px; position: relative; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--indigo); flex: none; margin-top: 3px; box-shadow: 0 0 0 3px var(--indigo-50); position: relative; z-index: 1; }
+  .tl-item:not(:last-child)::before { content:""; position: absolute; left: 5px; top: 12px; bottom: 0; width: 2px; background: var(--line); }
+  .tl-txt { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+  .tl-time { font-size: 11.5px; color: var(--muted-2); margin-top: 1px; }
+
+  /* ===================== PIPELINE / KANBAN ===================== */
+  .kanban { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; align-items: start; }
+  .kcol { background: var(--bg-2); border-radius: var(--radius-lg); padding: 14px; min-height: 200px; border: 1px solid var(--line); }
+  .kcol-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 14px; }
+  .kcol-title { font-size: 13px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: .3px; }
+  .kcol-title .kdot { width: 9px; height: 9px; border-radius: 50%; }
+  .kcol-count { font-size: 12px; font-weight: 700; color: var(--muted); background: var(--surface); padding: 2px 9px; border-radius: 99px; }
+  .kcards { display: flex; flex-direction: column; gap: 11px; }
+  .kcard {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px;
+    box-shadow: var(--shadow-1); cursor: pointer;
+    transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+    opacity: 0; animation: cardRise .45s var(--ease) forwards;
+  }
+  .kcard:hover { transform: translateY(-4px); box-shadow: var(--shadow-3); border-color: var(--indigo-100); }
+  .kcard-top { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+  .kcard .co-avatar { width: 36px; height: 36px; font-size: 12px; }
+  .kcard-co { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.15; }
+  .kcard-role { font-size: 11.5px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px; }
+  .kcard-foot { display: flex; align-items: center; justify-content: space-between; }
+  .kcard-rec { font-size: 11.5px; color: var(--muted-2); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }
+
+  /* ===================== ANALYTICS ===================== */
+  .analytics-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start; }
+  .chart-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: 22px; backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+  .chart-card h3 { font-size: 16px; font-weight: 700; margin: 0 0 4px; color: var(--ink); }
+  .chart-card .ch-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 22px; }
+
+  .col-chart { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; height: 200px; padding-top: 10px; }
+  .col-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 9px; height: 100%; justify-content: flex-end; }
+  .col-bar { width: 100%; max-width: 44px; border-radius: 8px 8px 4px 4px; background: var(--accent-grad); position: relative; height: 0; transition: height 1s var(--ease); box-shadow: 0 2px 14px -2px rgba(124,92,255,.55); }
+  .col-bar .cb-val { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 11.5px; font-weight: 700; color: var(--indigo-700); white-space: nowrap; opacity: 0; transition: opacity .4s var(--ease) .5s; }
+  .col-bar.in .cb-val { opacity: 1; }
+  .col-label { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+
+  .funnel { display: flex; flex-direction: column; gap: 14px; }
+  .funnel-row .f-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 7px; }
+  .funnel-row .f-lbl { font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+  .funnel-row .f-lbl .fdot { width: 9px; height: 9px; border-radius: 50%; }
+  .funnel-row .f-val { font-weight: 700; color: var(--muted); }
+  .funnel-track { height: 30px; background: var(--bg-2); border-radius: 9px; overflow: hidden; }
+  .funnel-fill { height: 100%; border-radius: 9px; width: 0; transition: width 1s var(--ease); display: flex; align-items: center; padding-left: 12px; color: #fff; font-size: 12px; font-weight: 700; }
+
+  .donut-card { display: flex; flex-direction: column; align-items: center; }
+  .donut { width: 180px; height: 180px; border-radius: 50%; display: grid; place-items: center; margin: 8px 0 18px; position: relative; background: conic-gradient(var(--indigo) 0deg, var(--bg-2) 0deg); transition: background 1.2s var(--ease); }
+  .donut::after { content:""; position: absolute; inset: 22px; background: #16131F; border-radius: 50%; box-shadow: inset 0 1px 3px rgba(0,0,0,.5); }
+  .donut-center { position: relative; z-index: 1; text-align: center; }
+  .donut-center .dc-num { font-size: 34px; font-weight: 700; color: var(--ink); letter-spacing: -1px; line-height: 1; }
+  .donut-center .dc-lbl { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+  .donut-legend { display: flex; gap: 18px; }
+  .dl-item { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+  .dl-item .dl-sw { width: 10px; height: 10px; border-radius: 3px; }
+
+  .metric-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 20px; }
+  .metric-mini { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-1); padding: 18px; backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+  .metric-mini .mm-num { font-size: 26px; font-weight: 700; color: var(--ink); letter-spacing: -.6px; }
+  .metric-mini .mm-lbl { font-size: 12.5px; color: var(--muted); margin-top: 3px; font-weight: 500; }
+
+  /* ===================== SETTINGS ===================== */
+  .settings-wrap { max-width: 760px; }
+  .set-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: 24px 26px; margin-bottom: 20px; backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+  .set-card h3 { font-size: 16px; font-weight: 700; margin: 0 0 4px; color: var(--ink); display: flex; align-items: center; gap: 10px; }
+  .set-card h3 .sc-ico { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; }
+  .set-card .sc-sub { font-size: 13px; color: var(--muted); margin: 0 0 22px; padding-left: 42px; }
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .set-row:first-of-type { border-top: none; }
+  .set-row .sr-label { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .set-row .sr-desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  .set-seg { display: inline-flex; background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 3px; position: relative; }
+  .set-seg button { border: none; background: transparent; cursor: pointer; position: relative; z-index: 1; font-size: 13px; font-weight: 600; color: var(--muted); padding: 8px 18px; border-radius: var(--radius-pill); transition: color .2s var(--ease); display: inline-flex; align-items: center; gap: 7px; }
+  .set-seg button.on { color: #fff; }
+  .set-seg button svg { width: 15px; height: 15px; }
+  .set-thumb { position: absolute; top: 3px; height: calc(100% - 6px); background: rgba(171,159,242,.16); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--line); transition: left .28s var(--ease), width .28s var(--ease); z-index: 0; }
+
+  .select { font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); padding: 10px 38px 10px 14px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: #1A1626 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23A39FC9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 12px center; cursor: pointer; appearance: none; transition: border-color .18s var(--ease), box-shadow .18s var(--ease); }
+  .select option { background: #1A1626; color: var(--ink); }
+  .select:hover { border-color: var(--indigo-200); }
+  .select:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-50); }
+
+  .conn-row { display: flex; align-items: center; gap: 13px; }
+  .conn-ico { width: 40px; height: 40px; border-radius: 11px; background: rgba(255,255,255,.05); border: 1px solid var(--line); display: grid; place-items: center; flex: none; }
+  .conn-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--green-700); }
+  .conn-status .dot-live { width: 7px; height: 7px; }
+
+  /* ===================== SYNC MODAL ===================== */
+  .overlay { position: fixed; inset: 0; background: rgba(8,6,14,.62); backdrop-filter: blur(5px); z-index: 100; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .28s var(--ease); }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+  .sync-modal {
+    width: 440px; max-width: calc(100vw - 40px);
+    background: linear-gradient(160deg, rgba(36,30,54,.96), rgba(22,19,31,.97));
+    border: 1px solid var(--line);
+    backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-3), 0 30px 80px -30px rgba(124,92,255,.35); padding: 28px; transform: translateY(16px) scale(.97); transition: transform .32s var(--ease);
+  }
+  .overlay.show .sync-modal { transform: translateY(0) scale(1); }
+  .sync-modal-head { display: flex; align-items: center; gap: 13px; margin-bottom: 22px; }
+  .sync-gmail-ico { width: 46px; height: 46px; border-radius: 13px; background: rgba(255,255,255,.06); border: 1px solid var(--line); display: grid; place-items: center; flex: none; }
+  .sync-modal h3 { font-size: 18px; font-weight: 700; margin: 0; color: var(--ink); }
+  .sync-modal .sm-sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+  .sync-prog-label { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 9px; }
+  .sync-prog-label .spl-count { color: var(--indigo); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sync-track { height: 10px; background: var(--bg-2); border-radius: 99px; overflow: hidden; }
+  .sync-fill { height: 100%; width: 0; background: var(--accent-grad); border-radius: 99px; transition: width .3s var(--ease); }
+  .sync-steps { margin-top: 20px; display: flex; flex-direction: column; gap: 11px; }
+  .sync-step { display: flex; align-items: center; gap: 11px; font-size: 13px; color: var(--muted); transition: color .3s var(--ease); }
+  .sync-step.active { color: var(--ink); font-weight: 600; }
+  .sync-step.done { color: var(--green-700); }
+  .ss-ico { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); display: grid; place-items: center; flex: none; transition: all .3s var(--ease); }
+  .sync-step.active .ss-ico { border-color: var(--indigo); }
+  .sync-step.done .ss-ico { background: var(--green); border-color: var(--green); }
+  .ss-ico svg { width: 12px; height: 12px; color: #fff; opacity: 0; transition: opacity .3s; }
+  .sync-step.done .ss-ico svg { opacity: 1; }
+  .sync-step .ss-spin { width: 13px; height: 13px; border: 2px solid var(--indigo-100); border-top-color: var(--indigo); border-radius: 50%; animation: spin .7s linear infinite; display: none; }
+  .sync-step.active .ss-spin { display: block; }
+  .sync-step.active .ss-ico { display: none; }
+  .sync-success { text-align: center; padding: 6px 0; }
+  .sync-success .succ-ring { width: 72px; height: 72px; border-radius: 50%; background: var(--green-50); display: grid; place-items: center; margin: 0 auto 16px; animation: succPop .5s var(--ease); }
+  @keyframes succPop { 0%{transform:scale(.5); opacity:0;} 60%{transform:scale(1.12);} 100%{transform:scale(1); opacity:1;} }
+  .sync-success .succ-ring svg { width: 38px; height: 38px; color: var(--green); }
+  .sync-success h3 { font-size: 19px; font-weight: 700; margin: 0 0 6px; color: var(--ink); }
+  .sync-success p { font-size: 13.5px; color: var(--muted); margin: 0 0 22px; }
+
+  /* ===================== TOAST ===================== */
+  .toast-wrap { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .toast {
+    display: flex; align-items: center; gap: 11px;
+    background: linear-gradient(160deg, rgba(40,34,60,.97), rgba(22,19,31,.98)); color: #ECE9FB;
+    border: 1px solid var(--line);
+    backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
+    padding: 13px 18px 13px 15px; border-radius: var(--radius); box-shadow: var(--shadow-3);
+    font-size: 13.5px; font-weight: 600; transform: translateY(16px); opacity: 0;
+    transition: transform .35s var(--ease), opacity .35s var(--ease); max-width: 92vw;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast .t-ico { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+  .toast .t-ico.ok { background: rgba(52,211,153,.20); color: #6EE7B7; }
+  .toast .t-ico.info { background: rgba(124,92,255,.28); color: #C9BEFF; }
+  .toast .t-ico svg { width: 16px; height: 16px; }
+
+  /* count-up flash */
+  .flash { animation: flash .8s var(--ease); }
+  @keyframes flash { 0%{ color: var(--indigo); transform: scale(1.18);} 100%{ color: var(--ink); transform: scale(1);} }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 1120px) {
+    .main-grid, .detail-grid, .analytics-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .nr-strip { grid-template-columns: 1fr; }
+    .kanban { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 820px) {
+    .nav { display: none; }
+    .conv-row { grid-template-columns: 44px 1fr auto; }
+    .co-recruiter, .stage-cell, .marker-cell { display: none; }
+    .ext-grid { grid-template-columns: 1fr; }
+    .col-chart { height: 160px; }
+  }
+  @media (max-width: 560px) {
+    .stats, .kanban { grid-template-columns: 1fr; }
+    .page-sub { display: none; }
+    .brand-name { display: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ======= TOP APP BAR ======= -->
+  <header class="appbar">
+    <div class="appbar-inner">
+      <div class="brand">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M9 9l2.5 2.5L16 7"/></svg>
+        </span>
+        <span class="brand-name">Outreach Copilot</span>
+      </div>
+
+      <nav class="nav" id="nav">
+        <span class="nav-indicator" id="navIndicator"></span>
+        <button class="active" data-screen="dashboard">Dashboard</button>
+        <button data-screen="pipeline">Pipeline</button>
+        <button data-screen="analytics">Analytics</button>
+        <button data-screen="settings">Settings</button>
+      </nav>
+
+      <div class="appbar-right">
+        <button class="icon-btn" aria-label="Search" title="Search">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        </button>
+        <button class="icon-btn" aria-label="Notifications" title="Notifications">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        </button>
+        <button class="btn btn-primary" id="syncBtn">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 6l-10 7L2 6"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+          Sync Gmail
+        </button>
+        <span class="avatar avatar-user" title="Mikhail S.">MS</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+
+    <!-- ============================================================= -->
+    <!-- ======================= DASHBOARD =========================== -->
+    <!-- ============================================================= -->
+    <section class="screen active" id="screen-dashboard">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-sub">Recruiter outreach, captured and triaged automatically.</p>
+        </div>
+        <div class="sync-meta">
+          <span class="dot-live pulse"></span>
+          <span id="lastSyncLabel">Last sync 3 min ago</span> · Gmail connected
+        </div>
+      </div>
+
+      <!-- STAT CARDS -->
+      <section class="stats">
+        <div class="stat">
+          <div class="stat-top">
+            <div class="stat-ico ico-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          </div>
+          <div class="stat-label">Needs reply</div>
+          <div class="stat-num" id="stat-needs">3</div>
+          <div class="stat-trend trend-alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>2 waiting over 24h</div>
+        </div>
+        <div class="stat">
+          <div class="stat-top">
+            <div class="stat-ico ico-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          </div>
+          <div class="stat-label">Active conversations</div>
+          <div class="stat-num" id="stat-active">10</div>
+          <div class="stat-trend trend-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>+3 vs last week</div>
+        </div>
+        <div class="stat">
+          <div class="stat-top">
+            <div class="stat-ico ico-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 6l-10 7L2 6"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></div>
+          </div>
+          <div class="stat-label">Captured this week</div>
+          <div class="stat-num" id="stat-captured">12</div>
+          <div class="stat-trend trend-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>9 classed as recruiters</div>
+        </div>
+        <div class="stat">
+          <div class="stat-top">
+            <div class="stat-ico ico-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          </div>
+          <div class="stat-label">Time saved</div>
+          <div class="stat-num" id="stat-saved">4.2h</div>
+          <div class="stat-trend trend-flat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>via AI drafts &amp; triage</div>
+        </div>
+      </section>
+
+      <!-- NEEDS REPLY STRIP -->
+      <div class="section-label">Needs reply <span class="pill-count">3 open</span></div>
+      <div class="nr-strip" id="nrStrip"></div>
+
+      <!-- MAIN GRID -->
+      <div class="main-grid">
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Conversations</h2>
+              <div class="sub" id="convSub">8 active threads</div>
+            </div>
+            <div class="seg" id="convFilter">
+              <span class="seg-thumb" id="convFilterThumb"></span>
+              <button class="on" data-filter="all">All</button>
+              <button data-filter="needs">Needs reply</button>
+              <button data-filter="good">Good fit</button>
+            </div>
+          </div>
+          <div class="conv-list" id="convList"></div>
+        </section>
+
+        <aside class="side-col">
+          <!-- AI suggested reply preview -->
+          <section class="ai-card">
+            <div class="ai-head">
+              <span class="ai-tag"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.1L19 9l-5.1 1.9L12 16l-1.9-5.1L5 9l5.1-1.9z"/><path d="M19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z" opacity=".7"/></svg>AI draft</span>
+              <h3>Suggested reply</h3>
+              <div class="ai-for">Ready for <b>Point72 · Software Engineer, Enterprise</b></div>
+            </div>
+            <div class="ai-body">
+              <div class="ai-context">
+                <span class="avatar co-avatar av-pt">P7</span>
+                <div><div class="who">Marta Jeziak</div><div class="what">Recruiter · replying to her intro</div></div>
+              </div>
+              <div class="ai-draft" id="dashDraft">
+                <p>Hi Marta, thanks for reaching out about the Enterprise Software Engineer role at Point72 — it's a strong match for my background. I'd be glad to find a time to talk this week; would Wednesday or Thursday afternoon work?<span class="typing-caret"></span></p>
+              </div>
+              <div class="ai-foot">
+                <button class="btn btn-outline" id="dashOpenBtn"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Review &amp; edit</button>
+                <button class="btn btn-primary" id="dashSendBtn"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>Open to send</button>
+              </div>
+              <div class="ai-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>Drafted locally by Ollama · review before sending</div>
+            </div>
+          </section>
+
+          <!-- goal-fit breakdown -->
+          <section class="mini-card">
+            <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="7" rx="1"/><rect x="13" y="7" width="3" height="11" rx="1"/><rect x="18" y="13" width="3" height="5" rx="1"/></svg>Goal-fit breakdown</h3>
+            <div class="bar-row">
+              <div class="bar-top"><span class="lbl"><span class="sw" style="background:var(--green)"></span>Good fit</span><span class="val">4</span></div>
+              <div class="bar-track"><div class="bar-fill" data-w="50" style="background:var(--green)"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-top"><span class="lbl"><span class="sw" style="background:var(--amber)"></span>Maybe</span><span class="val">3</span></div>
+              <div class="bar-track"><div class="bar-fill" data-w="37" style="background:var(--amber)"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-top"><span class="lbl"><span class="sw" style="background:var(--muted-2)"></span>Low fit</span><span class="val">1</span></div>
+              <div class="bar-track"><div class="bar-fill" data-w="13" style="background:var(--muted-2)"></div></div>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <div class="footer-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Local-first — your inbox never leaves this machine
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ==================== CONVERSATION DETAIL ==================== -->
+    <!-- ============================================================= -->
+    <section class="screen" id="screen-detail"></section>
+
+    <!-- ============================================================= -->
+    <!-- ======================== PIPELINE =========================== -->
+    <!-- ============================================================= -->
+    <section class="screen" id="screen-pipeline">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Pipeline</h1>
+          <p class="page-sub">Every opportunity, tracked stage by stage.</p>
+        </div>
+        <div class="sync-meta"><span class="dot-live"></span>8 conversations in flight</div>
+      </div>
+      <div class="kanban" id="kanban"></div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ======================== ANALYTICS ========================== -->
+    <!-- ============================================================= -->
+    <section class="screen" id="screen-analytics">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Analytics</h1>
+          <p class="page-sub">What the copilot is doing for you, in numbers.</p>
+        </div>
+        <div class="sync-meta"><span class="dot-live"></span>Last 7 days</div>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="chart-card">
+          <h3>Time saved</h3>
+          <p class="ch-sub">Hours of manual triage &amp; drafting avoided this week · 4.2h total</p>
+          <div class="col-chart" id="timeChart"></div>
+        </div>
+
+        <div class="chart-card donut-card">
+          <h3 style="align-self:flex-start">Response rate</h3>
+          <p class="ch-sub" style="align-self:flex-start">Recruiters who replied after your message</p>
+          <div class="donut" id="donut">
+            <div class="donut-center"><div class="dc-num" id="donutNum">0%</div><div class="dc-lbl">replied</div></div>
+          </div>
+          <div class="donut-legend">
+            <span class="dl-item"><span class="dl-sw" style="background:var(--indigo)"></span>Replied</span>
+            <span class="dl-item"><span class="dl-sw" style="background:var(--bg-2);border:1px solid var(--line-2)"></span>Awaiting</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px">
+        <div class="chart-card">
+          <h3>Pipeline funnel</h3>
+          <p class="ch-sub">How opportunities flow from first contact to offer</p>
+          <div class="funnel" id="funnel"></div>
+        </div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-mini"><div class="mm-num">12</div><div class="mm-lbl">Captured this week</div></div>
+        <div class="metric-mini"><div class="mm-num">9</div><div class="mm-lbl">Classed as recruiters</div></div>
+        <div class="metric-mini"><div class="mm-num">23</div><div class="mm-lbl">AI drafts generated</div></div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- ========================= SETTINGS ========================== -->
+    <!-- ============================================================= -->
+    <section class="screen" id="screen-settings">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Settings</h1>
+          <p class="page-sub">Configure how the copilot drafts and where it runs.</p>
+        </div>
+      </div>
+
+      <div class="settings-wrap">
+        <!-- AI provider -->
+        <div class="set-card">
+          <h3><span class="sc-ico ico-purple"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.1L19 9l-5.1 1.9L12 16l-1.9-5.1L5 9z"/></svg></span>AI provider</h3>
+          <p class="sc-sub">Choose where reply drafts and extraction run. Local keeps everything on this machine.</p>
+
+          <div class="set-row">
+            <div><div class="sr-label">Provider</div><div class="sr-desc">Local inference via Ollama, or Google Gemini API</div></div>
+            <div class="set-seg" id="providerSeg">
+              <span class="set-thumb" id="providerThumb"></span>
+              <button class="on" data-val="local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Local (Ollama)</button>
+              <button data-val="gemini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>Gemini</button>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div><div class="sr-label">Model</div><div class="sr-desc">Active model for drafting &amp; extraction</div></div>
+            <select class="select" id="modelSelect">
+              <option value="qwen2.5:7b" selected>qwen2.5:7b</option>
+              <option value="llama3.1:8b">llama3.1:8b</option>
+              <option value="mistral:7b">mistral:7b</option>
+              <option value="phi3:medium">phi3:medium</option>
+            </select>
+          </div>
+
+          <div class="set-row">
+            <div><div class="sr-label">Compute device</div><div class="sr-desc">GPU acceleration (RTX 4080 SUPER detected) or CPU fallback</div></div>
+            <div class="set-seg" id="deviceSeg">
+              <span class="set-thumb" id="deviceThumb"></span>
+              <button class="on" data-val="gpu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 18v2M18 18v2M7 10h2M11 10h2"/></svg>GPU</button>
+              <button data-val="cpu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg>CPU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connections -->
+        <div class="set-card">
+          <h3><span class="sc-ico ico-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg></span>Connections</h3>
+          <p class="sc-sub">Inbox sources the copilot watches for recruiter outreach.</p>
+
+          <div class="set-row">
+            <div class="conn-row">
+              <span class="conn-ico"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#EA4335" d="M4 5h16a2 2 0 0 1 2 2l-10 6L2 7a2 2 0 0 1 2-2z"/><path fill="#C5221F" d="M2 7l10 6L22 7v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" opacity=".55"/></svg></span>
+              <div><div class="sr-label">Gmail</div><div class="conn-status"><span class="dot-live"></span>Connected · mikhailskarakhodau@gmail.com</div></div>
+            </div>
+            <button class="btn btn-outline" id="disconnectBtn">Disconnect</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======= SYNC MODAL ======= -->
+  <div class="overlay" id="syncOverlay">
+    <div class="sync-modal" id="syncModal"></div>
+  </div>
+
+  <!-- ======= TOASTS ======= -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+"use strict";
+(function () {
+  /* ============================ DATA ============================ */
+  const CONVS = [
+    {
+      id: "point72", company: "Point72", role: "Software Engineer, Enterprise",
+      recruiter: "Marta Jeziak", recruiterCompany: null, email: "m.jeziak@point72.com",
+      stage: "new", needsReply: true, fit: "good", date: "Jun 18", av: "av-pt", ini: "P7",
+      seniority: "Senior", employment: "Permanent", location: "New York · Hybrid",
+      remote: "Hybrid", comp: "$170k–210k base + bonus",
+      stack: ["Java", "Spring", "Kafka", "PostgreSQL", "AWS", "Microservices"],
+      brief: [
+        "Point72 Technology builds the trading and research platform for the multi-strat hedge fund (~$30B AUM).",
+        "Enterprise Engineering owns internal-facing systems: trade capture, reference data, and integration services.",
+        "Stack centres on JVM microservices and event streaming — a close match to your B1if/integration background.",
+        "Hybrid out of the New York or Warsaw hub; the role is a permanent direct-hire, not agency contract."
+      ],
+      verdict: { title: "On target", sub: "Senior integration/backend role at a top-tier fund — aligns with SA goal." },
+      flags: [
+        { type: "info", txt: "Tech stack overlaps strongly with your integration-platform experience." },
+        { type: "warn", txt: "US-centric — confirm Warsaw hybrid option before investing time." }
+      ],
+      draft: "Hi Marta, thanks for reaching out about the Enterprise Software Engineer role at Point72 — it's a strong match for my background. I'd be glad to find a time to talk this week; would Wednesday or Thursday afternoon work?",
+      thread: [
+        { dir: "inbound", name: "Marta Jeziak", av: "av-pt", ini: "P7", time: "Jun 18 · 09:12",
+          text: "Hi Mikhail, I'm a technical recruiter at Point72. We're hiring an Enterprise Software Engineer and your integration background stood out. Would you be open to a quick intro call this week?" }
+      ]
+    },
+    {
+      id: "wonderful", company: "Wonderful.ai", role: "Forward Deployed Engineer",
+      recruiter: "via TechTree", recruiterCompany: "TechTree", email: "hello@techtree.io",
+      stage: "interview", needsReply: false, fit: "good", date: "Jun 18", av: "av-wf", ini: "W",
+      seniority: "Senior", employment: "Permanent", location: "Remote (EU)",
+      remote: "Remote", comp: "€110k–140k + equity",
+      stack: ["Python", "TypeScript", "LLMs", "React", "GCP"],
+      brief: [
+        "Wonderful.ai builds AI customer-support agents for enterprise contact centres.",
+        "Forward Deployed Engineers embed with customers to ship integrations and tune the product.",
+        "Strong fit for someone who blends client-facing solution work with hands-on engineering.",
+        "Sourced through TechTree agency; first technical interview already scheduled."
+      ],
+      verdict: { title: "On target", sub: "Client-facing + engineering hybrid — exactly the SA-adjacent profile." },
+      flags: [ { type: "info", txt: "Already advanced to interview stage — keep momentum." } ],
+      draft: "Hi, thanks again for setting up the interview for the Forward Deployed Engineer role at Wonderful.ai. I've confirmed the slot and I'm looking forward to it — let me know if anything else is needed from my side beforehand.",
+      thread: [
+        { dir: "inbound", name: "TechTree", av: "av-wf", ini: "W", time: "Jun 15 · 14:02",
+          text: "Hi Mikhail — Wonderful.ai liked your profile for the Forward Deployed Engineer role. Can we set up a first technical interview?" },
+        { dir: "outbound", name: "You", time: "Jun 15 · 16:40",
+          text: "Yes, happy to. Thursday or Friday afternoon CET works well for me." },
+        { dir: "inbound", name: "TechTree", av: "av-wf", ini: "W", time: "Jun 18 · 10:15",
+          text: "Great — booked for Friday 15:00 CET. You'll meet their lead engineer. Good luck!" }
+      ]
+    },
+    {
+      id: "millennium", company: "Bank Millennium", role: "Solution Architect",
+      recruiter: "Julia K.", recruiterCompany: "ALTEN", email: "julia.k@alten.pl",
+      stage: "in_conversation", needsReply: true, fit: "maybe", date: "Jun 17", av: "av-bm", ini: "BM",
+      seniority: "Senior", employment: "B2B", location: "Warsaw · Hybrid",
+      remote: "Hybrid", comp: "180–220 PLN/h B2B",
+      stack: ["TOGAF", "Integration", "Microservices", "Azure", "REST"],
+      brief: [
+        "Bank Millennium is a top-5 Polish retail bank running a multi-year digital transformation.",
+        "The Solution Architect sits between business and delivery teams on the core-banking modernisation.",
+        "Contracted through ALTEN — a B2B engagement rather than direct permanent hire.",
+        "Architecture-heavy role; a genuine SA title that matches your target trajectory."
+      ],
+      verdict: { title: "Worth a look", sub: "Real SA title, but B2B/contract via agency — verify rate & scope." },
+      flags: [
+        { type: "info", txt: "Solution Architect title aligns directly with your stated goal." },
+        { type: "warn", txt: "B2B contract via ALTEN — clarify duration and day rate early." }
+      ],
+      draft: "Hi Julia, thanks for the details on the Solution Architect role at Bank Millennium. The scope sounds interesting. Before we go further, could you share the expected B2B rate range and contract length so I can assess fit?",
+      thread: [
+        { dir: "inbound", name: "Julia K. · ALTEN", av: "av-bm", ini: "BM", time: "Jun 14 · 11:20",
+          text: "Hello Mikhail, ALTEN is recruiting a Solution Architect for Bank Millennium (B2B, Warsaw hybrid). Your integration profile fits well — interested?" },
+        { dir: "outbound", name: "You", time: "Jun 15 · 09:05",
+          text: "Hi Julia, thanks — yes, this is relevant to what I'm looking for. Could you tell me more about the project scope?" },
+        { dir: "inbound", name: "Julia K. · ALTEN", av: "av-bm", ini: "BM", time: "Jun 17 · 13:48",
+          text: "It's the core-banking modernisation programme — architecture of integration layers and new microservices. Long-term engagement. Shall I send the full spec?" }
+      ]
+    },
+    {
+      id: "exadel", company: "Exadel", role: "Talent Partner outreach",
+      recruiter: "Michalina S.", recruiterCompany: null, email: "m.szewczyk@exadel.com",
+      stage: "screening", needsReply: false, fit: "maybe", date: "Jun 15", av: "av-ex", ini: "EX",
+      seniority: "Mid–Senior", employment: "Permanent", location: "Wrocław · Remote",
+      remote: "Remote", comp: "Not disclosed",
+      stack: ["Java", "Spring Boot", "AWS", "Docker"],
+      brief: [
+        "Exadel is a global software services company with strong Polish delivery centres.",
+        "This is a general talent-partner outreach rather than a single fixed role.",
+        "Could route to several backend/integration openings depending on fit.",
+        "Screening conversation under way to map your profile to live projects."
+      ],
+      verdict: { title: "Worth a look", sub: "Services firm — depends which client project you'd land on." },
+      flags: [ { type: "warn", txt: "No specific role yet — ask which project before committing time." } ],
+      draft: "Hi Michalina, thanks for reaching out. I'd be open to hearing about backend or integration-focused roles. Could you share which specific projects you have in mind and the seniority level?",
+      thread: [
+        { dir: "inbound", name: "Michalina S.", av: "av-ex", ini: "EX", time: "Jun 13 · 15:30",
+          text: "Hi Mikhail! I'm a Talent Partner at Exadel. We have several backend openings and your profile looks like a fit. Open to a chat?" },
+        { dir: "outbound", name: "You", time: "Jun 15 · 10:10",
+          text: "Hi Michalina, thanks — could you tell me which roles specifically and whether they're remote?" }
+      ]
+    },
+    {
+      id: "infosys", company: "Infosys", role: "Senior Integration Architect",
+      recruiter: "Ria", recruiterCompany: "Goldbridge", email: "ria@goldbridge-talent.com",
+      stage: "new", needsReply: true, fit: "good", date: "Jun 12", av: "av-in", ini: "IN",
+      seniority: "Senior", employment: "Contract", location: "Remote (EU)",
+      remote: "Remote", comp: "€450–550/day",
+      stack: ["MuleSoft", "TIBCO", "REST", "SOAP", "Kafka", "Integration"],
+      brief: [
+        "Infosys is a global IT consultancy delivering large enterprise integration programmes.",
+        "The Senior Integration Architect designs middleware and API layers for an enterprise client.",
+        "Brought by Goldbridge agency as a day-rate contract engagement.",
+        "Integration-platform focus is a direct match to your B1if/middleware experience."
+      ],
+      verdict: { title: "On target", sub: "Integration architect title + your exact platform skillset." },
+      flags: [
+        { type: "info", txt: "MuleSoft/TIBCO are the same integration-platform class as your B1if work." },
+        { type: "info", txt: "Day-rate contract — good runway extension if scope fits." }
+      ],
+      draft: "Hi Ria, thanks for reaching out about the Senior Integration Architect contract at Infosys. Integration platforms are squarely in my wheelhouse. Could you share the client, expected duration and day rate so I can confirm interest?",
+      thread: [
+        { dir: "inbound", name: "Ria · Goldbridge", av: "av-in", ini: "IN", time: "Jun 12 · 08:45",
+          text: "Hi Mikhail, Goldbridge here. We have a Senior Integration Architect contract (remote EU) with Infosys. Strong match to your integration background — interested in details?" }
+      ]
+    },
+    {
+      id: "mindbox", company: "MindBox", role: "Backend Engineer",
+      recruiter: "Maja K.", recruiterCompany: null, email: "maja.k@mindbox.dev",
+      stage: "new", needsReply: false, fit: "low", date: "Jun 11", av: "av-mb", ini: "MB",
+      seniority: "Mid", employment: "Permanent", location: "Kraków · Onsite",
+      remote: "Onsite", comp: "14–18k PLN",
+      stack: ["Node.js", "MongoDB", "Express"],
+      brief: [
+        "MindBox is a mid-size product company building marketing-automation tooling.",
+        "Backend Engineer role centred on the Node.js/Mongo stack.",
+        "Interview invite arrived, but the stack and seniority sit below your target.",
+        "Onsite in Kraków — a mismatch with your Warsaw base and SA direction."
+      ],
+      verdict: { title: "Below target", sub: "Mid-level Node role, onsite Kraków — off your SA trajectory." },
+      flags: [ { type: "warn", txt: "Stack and seniority are below your target — likely a polite decline." } ],
+      draft: "Hi Maja, thank you for the interview invitation for the Backend Engineer role at MindBox. After consideration, the position isn't the right fit for what I'm focusing on right now, but I appreciate you thinking of me and wish the team well.",
+      thread: [
+        { dir: "inbound", name: "Maja K.", av: "av-mb", ini: "MB", time: "Jun 11 · 12:00",
+          text: "Hi Mikhail! We reviewed your profile at MindBox and would love to invite you to interview for our Backend Engineer position. When are you available?" }
+      ]
+    },
+    {
+      id: "greenhouse", company: "Greenhouse → Point72", role: "Interview reminder",
+      recruiter: "Greenhouse", recruiterCompany: "Greenhouse", email: "no-reply@greenhouse.io",
+      stage: "interview", needsReply: false, fit: "good", date: "Jun 17", av: "av-gh", ini: "GH",
+      seniority: "Senior", employment: "Permanent", location: "New York · Hybrid",
+      remote: "Hybrid", comp: "See Point72 thread",
+      stack: ["Scheduling", "ATS"],
+      brief: [
+        "Automated reminder from Greenhouse ATS for the Point72 interview process.",
+        "Linked to the Point72 Enterprise Software Engineer opportunity.",
+        "No reply needed — informational scheduling message.",
+        "Kept in-pipeline so the interview date stays visible."
+      ],
+      verdict: { title: "On target", sub: "Tied to the Point72 opportunity — informational only." },
+      flags: [ { type: "info", txt: "Automated ATS message — no response required." } ],
+      draft: "No reply needed — this is an automated interview reminder from the Greenhouse ATS. The copilot has logged the date against your Point72 conversation.",
+      thread: [
+        { dir: "inbound", name: "Greenhouse", av: "av-gh", ini: "GH", time: "Jun 17 · 07:00",
+          text: "Reminder: your interview for Software Engineer, Enterprise at Point72 is scheduled. Please confirm your availability in the candidate portal." }
+      ]
+    },
+    {
+      id: "ework", company: "EWorkGroup", role: "Java Developer",
+      recruiter: "Dominika K.", recruiterCompany: null, email: "dominika.k@eworkgroup.com",
+      stage: "screening", needsReply: false, fit: "maybe", date: "Jun 14", av: "av-ew", ini: "EW",
+      seniority: "Mid–Senior", employment: "Contract", location: "Warsaw · Hybrid",
+      remote: "Hybrid", comp: "150–180 PLN/h",
+      stack: ["Java", "Spring", "SQL", "REST"],
+      brief: [
+        "EWorkGroup is a Nordic staffing agency operating across Poland.",
+        "Java Developer contract role for an undisclosed end client.",
+        "Screening conversation in progress to establish stack and rate fit.",
+        "Solid backend match, though framed as a developer rather than architect role."
+      ],
+      verdict: { title: "Worth a look", sub: "Backend match, but a dev (not SA) title via staffing agency." },
+      flags: [ { type: "warn", txt: "Developer-level framing — confirm whether architecture scope is included." } ],
+      draft: "Hi Dominika, thanks for the details. The Java stack fits well. Could you let me know the end client and whether there's any architecture/design responsibility in the role, plus the rate range?",
+      thread: [
+        { dir: "inbound", name: "Dominika K.", av: "av-ew", ini: "EW", time: "Jun 13 · 09:30",
+          text: "Hi Mikhail, EWorkGroup is hiring a Java Developer (contract, Warsaw hybrid). Your backend experience fits — can I share more?" },
+        { dir: "outbound", name: "You", time: "Jun 14 · 11:00",
+          text: "Hi Dominika, sure — please send the details, especially the stack and whether it's remote-friendly." }
+      ]
+    }
+  ];
+
+  const STAGE_ORDER = ["new", "screening", "interview", "offer"];
+  const STAGE_LABEL = {
+    new: "New", researching: "Researching", replied: "Replied",
+    in_conversation: "In conversation", screening: "Screening",
+    interview: "Interview", offer: "Offer", closed: "Closed"
+  };
+  // Map a conversation's stage onto the 4-step canonical track for pills/kanban.
+  const STAGE_TO_TRACK = {
+    new: "new", researching: "new", replied: "screening",
+    in_conversation: "screening", screening: "screening",
+    interview: "interview", offer: "offer", closed: "offer"
+  };
+  const FIT_LABEL = { good: "Good fit", maybe: "Maybe a fit", low: "Low fit" };
+  const FIT_CLASS = { good: "good", maybe: "maybe", low: "low" };
+
+  const TONE_LABEL = { warm: "Warm", direct: "Direct", formal: "Formal" };
+
+  function byId(id) { return CONVS.find(c => c.id === id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+
+  /* ============ TONE REWRITES (per conversation, derived) ============ */
+  function toneVariants(c) {
+    const role = c.role;
+    const company = c.company;
+    const rec = (c.recruiter || "there").split(" ")[0].replace("via", "").trim() || "there";
+    if (c.id === "point72") {
+      return {
+        warm: "Hi Marta, thanks for reaching out about the Enterprise Software Engineer role at Point72 — it's a strong match for my background. I'd be glad to find a time to talk this week; would Wednesday or Thursday afternoon work?",
+        direct: "Hi Marta — yes, I'm interested in the Enterprise Software Engineer role at Point72. I'm free Wednesday or Thursday afternoon for a call. Which works for you?",
+        formal: "Dear Marta, thank you for contacting me regarding the Enterprise Software Engineer position at Point72. The role aligns well with my experience, and I would welcome the opportunity to speak this week. Would Wednesday or Thursday afternoon be convenient?"
+      };
+    }
+    // generic but personalised fallbacks for the other conversations
+    return {
+      warm: `Hi ${rec}, thanks so much for reaching out about the ${role} role at ${company} — it really caught my interest. I'd love to find a time to chat this week; would Wednesday or Thursday work for you?`,
+      direct: `Hi ${rec} — yes, I'm interested in the ${role} role at ${company}. I'm free Wednesday or Thursday afternoon for a quick call. Which suits you?`,
+      formal: `Dear ${rec}, thank you for contacting me regarding the ${role} position at ${company}. The opportunity is of genuine interest, and I would welcome a conversation this week. Would Wednesday or Thursday afternoon be convenient?`
+    };
+  }
+
+  /* ============================ STATE ============================ */
+  const state = {
+    screen: "dashboard",
+    detailId: null,
+    detail: { tone: "warm", editing: false, draftText: "", stageTrack: "new", sent: false }
+  };
+  // live, mutable copy of stages so advancing persists across screens
+  const liveStage = {};
+  CONVS.forEach(c => { liveStage[c.id] = STAGE_TO_TRACK[c.stage]; });
+  const liveSent = {}; // conversation -> appended outbound bubble after Send
+
+  /* ============================ TOASTS ============================ */
+  function toast(msg, kind) {
+    kind = kind || "ok";
+    const wrap = document.getElementById("toastWrap");
+    const el = document.createElement("div");
+    el.className = "toast";
+    const icon = kind === "ok"
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>';
+    el.innerHTML = '<span class="t-ico ' + kind + '">' + icon + '</span>' + esc(msg);
+    wrap.appendChild(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("show")));
+    setTimeout(() => {
+      el.classList.remove("show");
+      setTimeout(() => el.remove(), 400);
+    }, 2800);
+  }
+
+  /* ====================== NAV / SCREEN SWITCH ====================== */
+  const nav = document.getElementById("nav");
+  const navIndicator = document.getElementById("navIndicator");
+
+  function moveNavIndicator(btn) {
+    if (!btn) { navIndicator.style.width = "0px"; return; }
+    navIndicator.style.left = btn.offsetLeft + "px";
+    navIndicator.style.width = btn.offsetWidth + "px";
+  }
+
+  function setScreen(name, opts) {
+    opts = opts || {};
+    state.screen = name;
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    const target = document.getElementById("screen-" + name);
+    if (target) target.classList.add("active");
+
+    // nav active state (detail keeps Dashboard highlighted)
+    const navName = (name === "detail") ? "dashboard" : name;
+    let activeBtn = null;
+    nav.querySelectorAll("button").forEach(b => {
+      const on = b.dataset.screen === navName;
+      b.classList.toggle("active", on);
+      if (on) activeBtn = b;
+    });
+    moveNavIndicator(activeBtn);
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    if (name === "pipeline") renderKanban();
+    if (name === "analytics") setTimeout(animateAnalytics, 80);
+    if (name === "dashboard") setTimeout(animateDashboardBars, 120);
+  }
+
+  nav.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", () => setScreen(b.dataset.screen));
+  });
+
+  /* ====================== DASHBOARD RENDER ====================== */
+  function fitDotClass(fit) { return fit === "good" ? "fit-good" : fit === "maybe" ? "fit-maybe" : "fit-low"; }
+
+  function renderNeedsStrip() {
+    const strip = document.getElementById("nrStrip");
+    const needs = CONVS.filter(c => c.needsReply).slice(0, 3);
+    strip.innerHTML = needs.map(c => `
+      <div class="nr-card" data-open="${c.id}">
+        <div class="nr-card-top">
+          <span class="avatar co-avatar ${c.av}">${esc(c.ini)}</span>
+          <div style="min-width:0">
+            <div class="nr-co">${esc(c.company)}</div>
+            <div class="nr-role">${esc(c.role)}</div>
+          </div>
+        </div>
+        <div class="nr-card-foot">
+          <span class="nr-waiting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(c.recruiter)} · ${esc(c.date)}</span>
+          <span class="nr-open">Reply <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </div>`).join("");
+    strip.querySelectorAll(".nr-card").forEach(el => {
+      el.addEventListener("click", () => openDetail(el.dataset.open));
+    });
+  }
+
+  function stageChip(trackStage, rawStage) {
+    // Use the conversation's real stage label, coloured by it.
+    const label = STAGE_LABEL[rawStage] || STAGE_LABEL[trackStage];
+    const cls = "chip-" + rawStage;
+    return `<span class="chip ${cls}"><span class="chip-dot"></span>${esc(label)}</span>`;
+  }
+
+  function convRowHTML(c) {
+    const rawStage = c._stageRaw || c.stage;
+    return `
+      <div class="conv-row" data-open="${c.id}" data-needs="${c.needsReply ? 1 : 0}" data-fit="${c.fit}">
+        <span class="avatar co-avatar ${c.av}">${esc(c.ini)}</span>
+        <div class="co-main">
+          <div class="co-company">${esc(c.company)}</div>
+          <div class="co-role">${esc(c.role)}</div>
+        </div>
+        <div class="co-recruiter">
+          <div class="co-rec-name">${esc(c.recruiterCompany ? c.recruiterCompany + " — " + c.recruiter : c.recruiter)}</div>
+          <div class="co-rec-mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>${esc(c.email)}</div>
+        </div>
+        <div class="stage-cell">${stageChip(STAGE_TO_TRACK[rawStage], rawStage)}</div>
+        <div class="co-meta">
+          <div class="marker-cell">${c.needsReply ? '<span class="needs-reply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>Needs reply</span>' : ''}</div>
+          <span class="fit ${fitDotClass(c.fit)}" title="${esc(FIT_LABEL[c.fit])}"></span>
+          <span class="co-date">${esc(c.date)}</span>
+        </div>
+      </div>`;
+  }
+
+  function renderConvList() {
+    const list = document.getElementById("convList");
+    list.innerHTML = CONVS.map(convRowHTML).join("");
+    list.querySelectorAll(".conv-row").forEach(el => {
+      el.addEventListener("click", () => openDetail(el.dataset.open));
+    });
+  }
+
+  // conversation filter segmented control
+  (function initConvFilter() {
+    const seg = document.getElementById("convFilter");
+    const thumb = document.getElementById("convFilterThumb");
+    const sub = document.getElementById("convSub");
+    function moveThumb(btn) { thumb.style.left = btn.offsetLeft + "px"; thumb.style.width = btn.offsetWidth + "px"; }
+    function apply(filter) {
+      let shown = 0;
+      document.querySelectorAll("#convList .conv-row").forEach(row => {
+        let ok = true;
+        if (filter === "needs") ok = row.dataset.needs === "1";
+        if (filter === "good") ok = row.dataset.fit === "good";
+        row.classList.toggle("hidden-row", !ok);
+        if (ok) shown++;
+      });
+      sub.textContent = filter === "all" ? (shown + " active threads")
+        : filter === "needs" ? (shown + " awaiting your reply")
+        : (shown + " strong matches");
+    }
+    seg.querySelectorAll("button").forEach(b => {
+      b.addEventListener("click", () => {
+        seg.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+        b.classList.add("on");
+        moveThumb(b);
+        apply(b.dataset.filter);
+      });
+    });
+    requestAnimationFrame(() => moveThumb(seg.querySelector("button.on")));
+  })();
+
+  function animateDashboardBars() {
+    document.querySelectorAll("#screen-dashboard .bar-fill").forEach(b => {
+      b.style.width = "0%";
+      requestAnimationFrame(() => requestAnimationFrame(() => { b.style.width = (b.dataset.w || 0) + "%"; }));
+    });
+  }
+
+  // Dashboard AI preview buttons -> jump into detail
+  document.getElementById("dashOpenBtn").addEventListener("click", () => openDetail("point72"));
+  document.getElementById("dashSendBtn").addEventListener("click", () => openDetail("point72"));
+
+  /* ====================== CONVERSATION DETAIL ====================== */
+  function trackStageIndex(track) { return Math.max(0, STAGE_ORDER.indexOf(track)); }
+
+  function buildDetail(c) {
+    const track = liveStage[c.id];
+    const rawForChip = c._stageRaw || c.stage;
+    const variants = toneVariants(c);
+    const draftText = state.detail.draftText || variants[state.detail.tone] || c.draft;
+
+    const extractRow = (k, v, muted) => `
+      <div class="ext-item"><div class="ext-k">${esc(k)}</div><div class="ext-v ${muted ? 'muted' : ''}">${esc(v)}</div></div>`;
+
+    const briefHTML = c.brief.map(b => `
+      <li><span class="brief-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span>${esc(b)}</span></li>`).join("");
+
+    const baseThread = c.thread.slice();
+    if (liveSent[c.id]) baseThread.push(liveSent[c.id]);
+    const threadHTML = baseThread.map(m => {
+      const av = m.dir === "outbound"
+        ? '<span class="avatar co-avatar m-av out">MS</span>'
+        : `<span class="avatar co-avatar m-av ${m.av}">${esc(m.ini)}</span>`;
+      return `
+        <div class="msg ${m.dir}">
+          ${av}
+          <div style="min-width:0">
+            <div class="m-name">${esc(m.name)}</div>
+            <div class="bubble">${esc(m.text)}</div>
+            <div class="m-time">${esc(m.time)}</div>
+          </div>
+        </div>`;
+    }).join("");
+
+    const stagePills = STAGE_ORDER.map((s, i) => {
+      const cur = trackStageIndex(track);
+      let cls = "";
+      if (i < cur) cls = "done";
+      else if (i === cur) cls = "current";
+      const dotInner = i < cur
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'
+        : (i + 1);
+      return `
+        <div class="stage-pill ${cls}" data-stage="${s}" data-idx="${i}">
+          <span class="sp-line"></span>
+          <span class="sp-dot">${dotInner}</span>
+          <span class="sp-label">${esc(STAGE_LABEL[s])}</span>
+        </div>`;
+    }).join("");
+
+    const nextStageLabel = (() => {
+      const cur = trackStageIndex(track);
+      return cur < STAGE_ORDER.length - 1 ? STAGE_LABEL[STAGE_ORDER[cur + 1]] : null;
+    })();
+
+    const fitCls = FIT_CLASS[c.fit];
+    const needsBadge = c.needsReply && !liveSent[c.id]
+      ? '<span class="needs-reply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>Needs reply</span>'
+      : '';
+
+    return `
+      <div class="detail-head">
+        <button class="back-btn" id="backBtn" title="Back to dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+        <div class="detail-id">
+          <span class="avatar co-avatar ${c.av}">${esc(c.ini)}</span>
+          <div>
+            <h1 class="detail-title">${esc(c.company)}</h1>
+            <p class="detail-role">${esc(c.role)}</p>
+            <div class="detail-badges">
+              <span class="detail-rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>${esc(c.recruiterCompany ? c.recruiterCompany + " — " + c.recruiter : c.recruiter)}</span>
+              <span class="detail-rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>${esc(c.email)}</span>
+              <span id="detailStageChip">${stageChip(track, rawForChip)}</span>
+              ${needsBadge}
+              <span class="fit-chip ${fitCls}"><span class="fit ${fitDotClass(c.fit)}"></span>${esc(FIT_LABEL[c.fit])}</span>
+              <span class="detail-rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${esc(c.date)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-col">
+
+          <!-- AI HERO -->
+          <section class="soft-card hero-ai" data-card="ai">
+            <div class="soft-head">
+              <div class="sh-left">
+                <span class="sh-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.1L19 9l-5.1 1.9L12 16l-1.9-5.1L5 9z"/><path d="M19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17z" opacity=".7"/></svg></span>
+                <div><h3>AI suggested reply</h3><div class="sh-sub">Drafted locally · adjust tone, regenerate, or edit before sending</div></div>
+              </div>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+            <div class="soft-body">
+              <div class="tone-row">
+                <span class="tone-label">Tone</span>
+                <div class="tone-seg" id="toneSeg">
+                  <span class="tone-thumb" id="toneThumb"></span>
+                  <button data-tone="warm" class="${state.detail.tone === 'warm' ? 'on' : ''}">Warm</button>
+                  <button data-tone="direct" class="${state.detail.tone === 'direct' ? 'on' : ''}">Direct</button>
+                  <button data-tone="formal" class="${state.detail.tone === 'formal' ? 'on' : ''}">Formal</button>
+                </div>
+              </div>
+              <div class="draft-box" id="draftBox"><p>${esc(draftText)}</p></div>
+              <div class="detail-actions">
+                <button class="btn btn-outline btn-regen" id="regenBtn"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>Regenerate</button>
+                <button class="btn btn-outline btn-edit2" id="editBtn"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit</button>
+                <button class="btn btn-primary btn-send" id="sendBtn"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>Send reply</button>
+              </div>
+              <div class="ai-meta-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Generated by qwen2.5:7b on this machine · nothing sent until you click Send</div>
+            </div>
+          </section>
+
+          <!-- EXTRACTED DETAILS -->
+          <section class="soft-card" data-card="extract">
+            <div class="soft-head">
+              <div class="sh-left">
+                <span class="sh-ico ico-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span>
+                <div><h3>Extracted details</h3><div class="sh-sub">Structured by the AI from the thread · editable</div></div>
+              </div>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+            <div class="soft-body">
+              <div class="ext-grid">
+                ${extractRow("Hiring company", c.company)}
+                ${extractRow("Role", c.role)}
+                ${extractRow("Recruiter", c.recruiterCompany ? c.recruiter + " · " + c.recruiterCompany : c.recruiter)}
+                ${extractRow("Seniority", c.seniority)}
+                ${extractRow("Employment type", c.employment)}
+                ${extractRow("Location", c.location)}
+                ${extractRow("Work mode", c.remote)}
+                ${extractRow("Compensation", c.comp, c.comp === "Not disclosed")}
+                <div class="ext-item ext-full">
+                  <div class="ext-k">Tech stack</div>
+                  <div class="stack-chips">${c.stack.map(s => '<span class="stack-chip">' + esc(s) + '</span>').join("")}</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- COMPANY & ROLE BRIEF -->
+          <section class="soft-card" data-card="brief">
+            <div class="soft-head">
+              <div class="sh-left">
+                <span class="sh-ico ico-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+                <div><h3>Company &amp; role brief</h3><div class="sh-sub">Researched context to ground your reply</div></div>
+              </div>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+            <div class="soft-body"><ul class="brief-list">${briefHTML}</ul></div>
+          </section>
+
+          <!-- THREAD -->
+          <section class="soft-card" data-card="thread">
+            <div class="soft-head">
+              <div class="sh-left">
+                <span class="sh-ico ico-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                <div><h3>Thread</h3><div class="sh-sub" id="threadSub">${baseThread.length} message${baseThread.length === 1 ? '' : 's'}</div></div>
+              </div>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+            <div class="soft-body"><div class="thread" id="threadBox">${threadHTML}</div></div>
+          </section>
+
+        </div>
+
+        <!-- SIDE PANEL -->
+        <div class="detail-col">
+          <!-- STAGE -->
+          <section class="panel-mini">
+            <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>Stage</h4>
+            <div class="stage-track" id="stageTrack">${stagePills}</div>
+            <div class="stage-hint" id="stageHint">${nextStageLabel ? 'Click a stage to advance · next: <b>' + esc(nextStageLabel) + '</b>' : 'Final stage reached'}</div>
+          </section>
+
+          <!-- FIT & FLAGS -->
+          <section class="panel-mini">
+            <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>Fit &amp; flags</h4>
+            <div class="verdict-box" style="${c.fit === 'good' ? '' : c.fit === 'maybe' ? 'background:var(--amber-50)' : 'background:var(--bg-2)'}">
+              <span class="vb-ico" style="${c.fit === 'good' ? '' : c.fit === 'maybe' ? 'background:var(--amber)' : 'background:var(--muted-2)'}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${c.fit === 'good' ? '<path d="M20 6L9 17l-5-5"/>' : '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'}</svg>
+              </span>
+              <div>
+                <div class="vb-title" style="${c.fit === 'good' ? '' : c.fit === 'maybe' ? 'color:var(--amber-700)' : 'color:var(--muted)'}">${esc(c.verdict.title)}</div>
+                <div class="vb-sub" style="${c.fit === 'good' ? '' : c.fit === 'maybe' ? 'color:var(--amber-700)' : 'color:var(--muted)'}">${esc(c.verdict.sub)}</div>
+              </div>
+            </div>
+            ${c.flags.map(f => `<div class="flag-row"><span class="flag-badge ${f.type}">${f.type}</span><span>${esc(f.txt)}</span></div>`).join("")}
+          </section>
+
+          <!-- ACTIVITY -->
+          <section class="panel-mini">
+            <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Activity</h4>
+            <div class="tl" id="activityTl">
+              <div class="tl-item"><span class="tl-dot"></span><div><div class="tl-txt">Captured from Gmail</div><div class="tl-time">${esc(c.date)} · auto-classified as recruiter</div></div></div>
+              <div class="tl-item"><span class="tl-dot" style="background:var(--purple);box-shadow:0 0 0 3px var(--purple-50)"></span><div><div class="tl-txt">Details extracted &amp; brief researched</div><div class="tl-time">${esc(c.date)} · by qwen2.5:7b</div></div></div>
+              <div class="tl-item"><span class="tl-dot" style="background:var(--green);box-shadow:0 0 0 3px var(--green-50)"></span><div><div class="tl-txt">Reply drafted</div><div class="tl-time">${esc(c.date)} · ready for review</div></div></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    `;
+  }
+
+  function openDetail(id) {
+    const c = byId(id);
+    if (!c) return;
+    state.detailId = id;
+    // reset per-conversation draft state
+    state.detail = { tone: "warm", editing: false, draftText: "", stageTrack: liveStage[id], sent: !!liveSent[id] };
+    const root = document.getElementById("screen-detail");
+    root.innerHTML = buildDetail(c);
+    wireDetail(c);
+    setScreen("detail");
+  }
+
+  function wireDetail(c) {
+    const variants = toneVariants(c);
+
+    // back
+    document.getElementById("backBtn").addEventListener("click", () => setScreen("dashboard"));
+
+    // collapsible cards
+    document.querySelectorAll("#screen-detail .soft-head").forEach(head => {
+      head.addEventListener("click", () => head.parentElement.classList.toggle("collapsed"));
+    });
+
+    // tone segmented control
+    const toneSeg = document.getElementById("toneSeg");
+    const toneThumb = document.getElementById("toneThumb");
+    function moveToneThumb(btn) { toneThumb.style.left = btn.offsetLeft + "px"; toneThumb.style.width = btn.offsetWidth + "px"; }
+    requestAnimationFrame(() => moveToneThumb(toneSeg.querySelector("button.on")));
+
+    toneSeg.querySelectorAll("button").forEach(b => {
+      b.addEventListener("click", () => {
+        if (state.detail.editing) return; // ignore tone while editing
+        if (b.classList.contains("on")) return;
+        toneSeg.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+        b.classList.add("on");
+        moveToneThumb(b);
+        state.detail.tone = b.dataset.tone;
+        state.detail.draftText = "";
+        typeDraft(variants[state.detail.tone], "Rewritten in a " + TONE_LABEL[state.detail.tone].toLowerCase() + " tone");
+      });
+    });
+
+    // regenerate
+    document.getElementById("regenBtn").addEventListener("click", regenerate);
+    // edit
+    document.getElementById("editBtn").addEventListener("click", toggleEdit);
+    // send
+    document.getElementById("sendBtn").addEventListener("click", sendReply);
+
+    // stage pills
+    wireStagePills(c);
+  }
+
+  /* ---- typing animation into the draft box ---- */
+  let typingTimer = null;
+  function typeDraft(text, toastMsg) {
+    const box = document.getElementById("draftBox");
+    if (!box) return;
+    if (typingTimer) { clearInterval(typingTimer); typingTimer = null; }
+    state.detail.draftText = text;
+    box.innerHTML = '<p></p>';
+    const p = box.querySelector("p");
+    const caret = document.createElement("span");
+    caret.className = "typing-caret";
+    p.appendChild(caret);
+    let i = 0;
+    const speed = Math.max(8, Math.min(20, Math.floor(900 / text.length)));
+    typingTimer = setInterval(() => {
+      i += Math.max(1, Math.round(text.length / 60));
+      const slice = text.slice(0, i);
+      p.textContent = slice;
+      p.appendChild(caret);
+      if (i >= text.length) {
+        clearInterval(typingTimer); typingTimer = null;
+        p.textContent = text;
+        if (toastMsg) toast(toastMsg, "ok");
+      }
+    }, speed);
+  }
+
+  /* ---- regenerate (spinner then re-type same tone, lightly varied) ---- */
+  let regenBusy = false;
+  function regenerate() {
+    if (regenBusy || state.detail.editing) return;
+    regenBusy = true;
+    const btn = document.getElementById("regenBtn");
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner dark"></span>Regenerating…';
+    const c = byId(state.detailId);
+    const variants = toneVariants(c);
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.innerHTML = original;
+      regenBusy = false;
+      // produce a subtly different phrasing for the same tone
+      const base = variants[state.detail.tone];
+      const alt = altPhrasing(base, state.detail.tone);
+      typeDraft(alt, "Fresh draft generated");
+    }, 850);
+  }
+
+  function altPhrasing(text, tone) {
+    // Lightweight deterministic variation so regenerate visibly changes the text.
+    const c = byId(state.detailId);
+    const rec = (c.recruiter || "there").split(" ")[0].replace("via", "").trim() || "there";
+    if (state.detailId === "point72") {
+      const opts = {
+        warm: "Hi Marta, lovely to hear from you about the Enterprise Software Engineer position at Point72 — it lines up really well with what I do. Could we grab some time this week? Wednesday or Thursday afternoon would suit me.",
+        direct: "Hi Marta, the Enterprise Software Engineer role at Point72 is a great fit and I'd like to move forward. I can do Wednesday or Thursday afternoon — what's best for you?",
+        formal: "Dear Marta, I appreciate you reaching out regarding the Enterprise Software Engineer role at Point72. It corresponds closely with my experience, and I would be pleased to arrange a call at your convenience this week, ideally Wednesday or Thursday afternoon."
+      };
+      return opts[tone];
+    }
+    const opts = {
+      warm: `Hi ${rec}, great to hear about the ${c.role} role at ${c.company} — it sounds right up my street. Could we find some time this week? Wednesday or Thursday afternoon works nicely for me.`,
+      direct: `Hi ${rec}, the ${c.role} role at ${c.company} looks like a fit and I'd like to take it forward. I'm open Wednesday or Thursday afternoon — what suits you?`,
+      formal: `Dear ${rec}, thank you for the information on the ${c.role} role at ${c.company}. It aligns well with my background, and I would be glad to speak at your convenience this week, ideally Wednesday or Thursday afternoon.`
+    };
+    return opts[tone];
+  }
+
+  /* ---- edit toggle ---- */
+  function toggleEdit() {
+    const box = document.getElementById("draftBox");
+    const btn = document.getElementById("editBtn");
+    if (!state.detail.editing) {
+      // enter edit mode
+      state.detail.editing = true;
+      const current = state.detail.draftText || box.textContent.trim();
+      box.classList.add("editing");
+      box.innerHTML = '<textarea class="draft-edit" id="draftEdit"></textarea>';
+      const ta = document.getElementById("draftEdit");
+      ta.value = current;
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      btn.innerHTML = '<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Done editing';
+      btn.classList.remove("btn-outline"); btn.classList.add("btn-tonal");
+    } else {
+      // save edit
+      const ta = document.getElementById("draftEdit");
+      const val = ta ? ta.value.trim() : "";
+      state.detail.draftText = val;
+      state.detail.editing = false;
+      box.classList.remove("editing");
+      box.innerHTML = "<p>" + esc(val) + "</p>";
+      btn.innerHTML = '<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit';
+      btn.classList.remove("btn-tonal"); btn.classList.add("btn-outline");
+      toast("Edits saved to draft", "ok");
+    }
+  }
+
+  /* ---- send reply: button -> spinner -> success, append bubble, advance stage ---- */
+  let sendBusy = false;
+  function sendReply() {
+    if (sendBusy) return;
+    if (state.detail.editing) { toggleEdit(); } // auto-finish edit before send
+    const c = byId(state.detailId);
+    const text = state.detail.draftText || toneVariants(c)[state.detail.tone] || c.draft;
+    sendBusy = true;
+    const btn = document.getElementById("sendBtn");
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Sending…';
+
+    setTimeout(() => {
+      btn.innerHTML = '<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Sent';
+      btn.style.background = "linear-gradient(135deg,#16A34A,#15803D)";
+
+      // append outbound bubble
+      const now = "Jun 19 · " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const bubble = { dir: "outbound", name: "You", time: now, text: text };
+      liveSent[c.id] = bubble;
+      const threadBox = document.getElementById("threadBox");
+      if (threadBox) {
+        const div = document.createElement("div");
+        div.className = "msg outbound";
+        div.innerHTML = '<span class="avatar co-avatar m-av out">MS</span><div style="min-width:0"><div class="m-name">You</div><div class="bubble">' + esc(text) + '</div><div class="m-time">' + esc(now) + '</div></div>';
+        threadBox.appendChild(div);
+        const sub = document.getElementById("threadSub");
+        const n = threadBox.querySelectorAll(".msg").length;
+        if (sub) sub.textContent = n + " message" + (n === 1 ? "" : "s");
+        // open thread card if collapsed so the user sees it land
+        const threadCard = threadBox.closest(".soft-card");
+        if (threadCard) threadCard.classList.remove("collapsed");
+        div.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      // advance stage New -> Screening (track) if still at new
+      const curTrack = liveStage[c.id];
+      if (curTrack === "new") {
+        liveStage[c.id] = "screening";
+        c._stageRaw = "replied"; // header chip becomes "Replied"
+        refreshStageUI(c, true);
+        updateDetailStageChip(c);
+      }
+
+      // clear needs-reply marker in header
+      c.needsReply = false;
+      const nr = document.querySelector("#screen-detail .needs-reply");
+      if (nr) nr.style.display = "none";
+
+      toast("Reply sent to " + c.recruiter.replace(/^via\s+/, "") + " · " + c.company, "ok");
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = original;
+        btn.style.background = "";
+        sendBusy = false;
+      }, 1600);
+
+      // keep dashboard + kanban in sync next time they render
+      renderNeedsStrip();
+      renderConvList();
+    }, 900);
+  }
+
+  /* ---- stage pills wiring + refresh ---- */
+  function wireStagePills(c) {
+    document.querySelectorAll("#stageTrack .stage-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        const idx = parseInt(pill.dataset.idx, 10);
+        const cur = trackStageIndex(liveStage[c.id]);
+        if (idx === cur) return;
+        // advancing or moving back — set track to clicked stage
+        liveStage[c.id] = STAGE_ORDER[idx];
+        // sync header chip raw stage to a sensible label
+        c._stageRaw = (STAGE_ORDER[idx] === "new") ? "new"
+          : (STAGE_ORDER[idx] === "screening") ? "screening"
+          : (STAGE_ORDER[idx] === "interview") ? "interview" : "offer";
+        refreshStageUI(c, idx > cur, idx);
+        updateDetailStageChip(c);
+        const label = STAGE_LABEL[STAGE_ORDER[idx]];
+        toast("Moved to " + label, "ok");
+        renderConvList();
+      });
+    });
+  }
+
+  function refreshStageUI(c, advanced, advancedIdx) {
+    const track = liveStage[c.id];
+    const cur = trackStageIndex(track);
+    document.querySelectorAll("#stageTrack .stage-pill").forEach((pill, i) => {
+      pill.classList.remove("done", "current", "just-advanced");
+      const dot = pill.querySelector(".sp-dot");
+      if (i < cur) {
+        pill.classList.add("done");
+        dot.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+      } else if (i === cur) {
+        pill.classList.add("current");
+        dot.textContent = i + 1;
+        if (advanced) pill.classList.add("just-advanced");
+      } else {
+        dot.textContent = i + 1;
+      }
+    });
+    const hint = document.getElementById("stageHint");
+    if (hint) {
+      hint.innerHTML = cur < STAGE_ORDER.length - 1
+        ? 'Click a stage to advance · next: <b>' + esc(STAGE_LABEL[STAGE_ORDER[cur + 1]]) + '</b>'
+        : 'Final stage reached 🎉';
+    }
+  }
+
+  function updateDetailStageChip(c) {
+    const holder = document.getElementById("detailStageChip");
+    if (holder) {
+      const raw = c._stageRaw || c.stage;
+      holder.innerHTML = stageChip(liveStage[c.id], raw);
+      const chipEl = holder.querySelector(".chip");
+      if (chipEl) { chipEl.style.transition = "transform .4s var(--ease)"; chipEl.style.transform = "scale(1.12)"; setTimeout(() => chipEl.style.transform = "scale(1)", 260); }
+    }
+  }
+
+  /* ====================== PIPELINE / KANBAN ====================== */
+  const KCOL = [
+    { key: "new", label: "New", color: "var(--indigo)" },
+    { key: "screening", label: "Screening", color: "var(--purple)" },
+    { key: "interview", label: "Interview", color: "var(--green)" },
+    { key: "offer", label: "Offer", color: "var(--amber)" }
+  ];
+  function renderKanban() {
+    const board = document.getElementById("kanban");
+    board.innerHTML = KCOL.map(col => {
+      const cards = CONVS.filter(c => liveStage[c.id] === col.key);
+      const cardsHTML = cards.map((c, i) => `
+        <div class="kcard" data-open="${c.id}" style="animation-delay:${0.05 + i * 0.05}s">
+          <div class="kcard-top">
+            <span class="avatar co-avatar ${c.av}">${esc(c.ini)}</span>
+            <div style="min-width:0"><div class="kcard-co">${esc(c.company)}</div><div class="kcard-role">${esc(c.role)}</div></div>
+          </div>
+          <div class="kcard-foot">
+            <span class="kcard-rec">${esc(c.recruiterCompany || c.recruiter)}</span>
+            ${c.needsReply ? '<span class="needs-reply" style="padding:3px 7px">Reply</span>' : '<span class="fit ' + fitDotClass(c.fit) + '"></span>'}
+          </div>
+        </div>`).join("") || '<div style="font-size:12.5px;color:var(--muted-2);text-align:center;padding:18px 0">No conversations</div>';
+      return `
+        <div class="kcol">
+          <div class="kcol-head">
+            <span class="kcol-title"><span class="kdot" style="background:${col.color}"></span>${col.label}</span>
+            <span class="kcol-count">${cards.length}</span>
+          </div>
+          <div class="kcards">${cardsHTML}</div>
+        </div>`;
+    }).join("");
+    board.querySelectorAll(".kcard").forEach(el => el.addEventListener("click", () => openDetail(el.dataset.open)));
+  }
+
+  /* ====================== ANALYTICS ====================== */
+  const TIME_DATA = [
+    { d: "Mon", h: 0.4 }, { d: "Tue", h: 0.8 }, { d: "Wed", h: 0.5 },
+    { d: "Thu", h: 0.9 }, { d: "Fri", h: 0.7 }, { d: "Sat", h: 0.3 }, { d: "Sun", h: 0.6 }
+  ];
+  const FUNNEL_DATA = [
+    { label: "New", val: 8, color: "var(--indigo)" },
+    { label: "Screening", val: 5, color: "var(--purple)" },
+    { label: "Interview", val: 3, color: "var(--green)" },
+    { label: "Offer", val: 1, color: "var(--amber)" }
+  ];
+
+  let analyticsBuilt = false;
+  function buildAnalyticsStatic() {
+    // time chart columns
+    const tc = document.getElementById("timeChart");
+    const max = Math.max.apply(null, TIME_DATA.map(d => d.h));
+    tc.innerHTML = TIME_DATA.map(d => `
+      <div class="col-bar-wrap">
+        <div class="col-bar" data-h="${Math.round((d.h / max) * 100)}"><span class="cb-val">${d.h.toFixed(1)}h</span></div>
+        <div class="col-label">${d.d}</div>
+      </div>`).join("");
+    // funnel
+    const f = document.getElementById("funnel");
+    const fmax = FUNNEL_DATA[0].val;
+    f.innerHTML = FUNNEL_DATA.map(r => `
+      <div class="funnel-row">
+        <div class="f-top"><span class="f-lbl"><span class="fdot" style="background:${r.color}"></span>${r.label}</span><span class="f-val">${r.val}</span></div>
+        <div class="funnel-track"><div class="funnel-fill" data-w="${Math.round((r.val / fmax) * 100)}" style="background:${r.color}">${r.val}</div></div>
+      </div>`).join("");
+    analyticsBuilt = true;
+  }
+  function animateAnalytics() {
+    if (!analyticsBuilt) buildAnalyticsStatic();
+    // columns
+    document.querySelectorAll("#timeChart .col-bar").forEach((b, i) => {
+      b.style.height = "0%"; b.classList.remove("in");
+      setTimeout(() => { b.style.height = (b.dataset.h || 0) + "%"; b.classList.add("in"); }, 60 + i * 60);
+    });
+    // funnel
+    document.querySelectorAll("#funnel .funnel-fill").forEach((b, i) => {
+      b.style.width = "0%";
+      setTimeout(() => { b.style.width = (b.dataset.w || 0) + "%"; }, 120 + i * 90);
+    });
+    // donut
+    const donut = document.getElementById("donut");
+    const num = document.getElementById("donutNum");
+    const target = 68;
+    donut.style.background = "conic-gradient(var(--indigo) 0deg, var(--bg-2) 0deg)";
+    let cur = 0;
+    const step = () => {
+      cur += 2;
+      if (cur > target) cur = target;
+      const deg = (cur / 100) * 360;
+      donut.style.background = "conic-gradient(var(--indigo) " + deg + "deg, var(--bg-2) " + deg + "deg)";
+      num.textContent = cur + "%";
+      if (cur < target) requestAnimationFrame(step);
+    };
+    setTimeout(() => requestAnimationFrame(step), 250);
+  }
+
+  /* ====================== SETTINGS SEGMENTS ====================== */
+  function initSetSeg(segId, thumbId, onChange) {
+    const seg = document.getElementById(segId);
+    const thumb = document.getElementById(thumbId);
+    function move(btn) { thumb.style.left = btn.offsetLeft + "px"; thumb.style.width = btn.offsetWidth + "px"; }
+    seg.querySelectorAll("button").forEach(b => {
+      b.addEventListener("click", () => {
+        if (b.classList.contains("on")) return;
+        seg.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+        b.classList.add("on"); move(b);
+        if (onChange) onChange(b.dataset.val);
+      });
+    });
+    // expose a recalc for when settings becomes visible
+    return () => move(seg.querySelector("button.on"));
+  }
+  const recalcProvider = initSetSeg("providerSeg", "providerThumb", v => {
+    toast(v === "local" ? "Switched to Local (Ollama)" : "Switched to Google Gemini", "info");
+  });
+  const recalcDevice = initSetSeg("deviceSeg", "deviceThumb", v => {
+    toast(v === "gpu" ? "Using GPU — RTX 4080 SUPER" : "Using CPU fallback", "info");
+  });
+  document.getElementById("modelSelect").addEventListener("change", e => {
+    toast("Model set to " + e.target.value, "info");
+  });
+  let gmailConnected = true;
+  document.getElementById("disconnectBtn").addEventListener("click", e => {
+    const btn = e.currentTarget;
+    const row = btn.closest(".set-row");
+    const status = row.querySelector(".conn-status");
+    if (gmailConnected) {
+      gmailConnected = false;
+      status.innerHTML = '<span style="width:7px;height:7px;border-radius:50%;background:var(--muted-2);display:inline-block"></span>Disconnected';
+      status.style.color = "var(--muted)";
+      btn.textContent = "Reconnect";
+      btn.classList.remove("btn-outline"); btn.classList.add("btn-primary");
+      toast("Gmail disconnected", "info");
+    } else {
+      gmailConnected = true;
+      status.innerHTML = '<span class="dot-live"></span>Connected · mikhailskarakhodau@gmail.com';
+      status.style.color = "var(--green-700)";
+      btn.textContent = "Disconnect";
+      btn.classList.remove("btn-primary"); btn.classList.add("btn-outline");
+      toast("Gmail reconnected", "ok");
+    }
+  });
+  // recalc settings thumbs when settings tab opens (offsets need layout)
+  document.querySelector('#nav button[data-screen="settings"]').addEventListener("click", () => {
+    setTimeout(() => { recalcProvider(); recalcDevice(); }, 60);
+  });
+
+  /* ====================== SYNC GMAIL FLOW ====================== */
+  const overlay = document.getElementById("syncOverlay");
+  const modal = document.getElementById("syncModal");
+  let syncRunning = false;
+
+  function openSync() {
+    if (syncRunning) return;
+    syncRunning = true;
+    modal.innerHTML = `
+      <div class="sync-modal-head">
+        <span class="sync-gmail-ico"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="#EA4335" d="M4 5h16a2 2 0 0 1 2 2l-10 6L2 7a2 2 0 0 1 2-2z"/><path fill="#C5221F" d="M2 7l10 6L22 7v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" opacity=".55"/></svg></span>
+        <div><h3>Syncing Gmail</h3><p class="sm-sub">Scanning recent mail for recruiter outreach</p></div>
+      </div>
+      <div class="sync-prog-label"><span>Processing messages</span><span class="spl-count" id="syncCount">0/12</span></div>
+      <div class="sync-track"><div class="sync-fill" id="syncFill"></div></div>
+      <div class="sync-steps" id="syncSteps">
+        <div class="sync-step active" data-step="0"><span class="ss-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="ss-spin"></span>Fetching new messages from inbox</div>
+        <div class="sync-step" data-step="1"><span class="ss-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="ss-spin"></span>Classifying recruiter vs noise</div>
+        <div class="sync-step" data-step="2"><span class="ss-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="ss-spin"></span>Extracting company, role &amp; recruiter</div>
+        <div class="sync-step" data-step="3"><span class="ss-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="ss-spin"></span>Drafting replies</div>
+      </div>`;
+    overlay.classList.add("show");
+
+    const total = 12;
+    let n = 0;
+    const fill = document.getElementById("syncFill");
+    const countEl = document.getElementById("syncCount");
+    const steps = Array.from(document.querySelectorAll("#syncSteps .sync-step"));
+
+    const tick = setInterval(() => {
+      n++;
+      countEl.textContent = n + "/" + total;
+      fill.style.width = Math.round((n / total) * 100) + "%";
+      // advance steps roughly every 3 messages
+      const stepIdx = Math.min(steps.length - 1, Math.floor((n - 1) / 3));
+      steps.forEach((s, i) => {
+        s.classList.remove("active");
+        if (i < stepIdx) s.classList.add("done");
+        else s.classList.remove("done");
+      });
+      if (stepIdx < steps.length) steps[stepIdx].classList.add("active");
+      if (n >= total) {
+        clearInterval(tick);
+        steps.forEach(s => { s.classList.remove("active"); s.classList.add("done"); });
+        setTimeout(showSyncSuccess, 450);
+      }
+    }, 180);
+  }
+
+  function showSyncSuccess() {
+    modal.innerHTML = `
+      <div class="sync-success">
+        <span class="succ-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+        <h3>Sync complete</h3>
+        <p>Scanned 12 messages · <b>captured 2 new conversations</b> · 1 filtered as noise</p>
+        <button class="btn btn-primary" id="syncDone" style="width:100%;justify-content:center;padding:12px">View dashboard</button>
+      </div>`;
+    document.getElementById("syncDone").addEventListener("click", closeSync);
+
+    // bump dashboard stats
+    bumpStat("stat-captured", 12, 14);
+    bumpStat("stat-active", 10, 12);
+    bumpStat("stat-needs", 3, 4);
+    document.getElementById("lastSyncLabel").textContent = "Last sync just now";
+    toast("Captured 2 new conversations", "ok");
+  }
+
+  function bumpStat(id, from, to) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let cur = from;
+    el.classList.add("flash");
+    setTimeout(() => el.classList.remove("flash"), 800);
+    const t = setInterval(() => {
+      cur++;
+      el.textContent = cur;
+      if (cur >= to) clearInterval(t);
+    }, 160);
+  }
+
+  function closeSync() {
+    overlay.classList.remove("show");
+    syncRunning = false;
+  }
+  overlay.addEventListener("click", e => { if (e.target === overlay && !syncRunning) closeSync(); });
+  document.getElementById("syncBtn").addEventListener("click", openSync);
+
+  /* ====================== INIT ====================== */
+  function init() {
+    renderNeedsStrip();
+    renderConvList();
+    // place nav indicator under active tab
+    requestAnimationFrame(() => {
+      moveNavIndicator(nav.querySelector("button.active"));
+      animateDashboardBars();
+    });
+  }
+  init();
+
+  // keep nav indicator aligned on resize
+  window.addEventListener("resize", () => {
+    const navName = (state.screen === "detail") ? "dashboard" : state.screen;
+    moveNavIndicator(nav.querySelector('button[data-screen="' + navName + '"]'));
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+export { ResearchCompanyButton } from "./ResearchCompanyButton";

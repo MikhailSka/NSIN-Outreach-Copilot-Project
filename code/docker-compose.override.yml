@@ -1,0 +1,30 @@
+# Local-only override (do not commit). Two machine-specific tweaks:
+#  1. Host 5432 is taken by another project's Postgres, so expose this stack's DB
+#     on 5433 instead. The api/web still reach it internally at db:5432 over the
+#     compose network — only the host mapping changes.
+#  2. This machine has an NVIDIA RTX 4080 SUPER, so give the bundled Ollama the GPU
+#     (the base compose runs Ollama on CPU for portability). To force CPU instead,
+#     set OLLAMA_DEVICE=cpu below and drop the `ollama.deploy` block.
+services:
+  db:
+    # !override replaces the base list instead of appending to it (Compose merges
+    # `ports` additively by default, which kept the conflicting 5432 mapping).
+    ports: !override
+      - "5433:5432"
+
+  ollama:
+    # Reserve the host NVIDIA GPU for `docker compose up ollama` (Ollama then runs
+    # inference on the GPU instead of the CPU). The app's "Start Ollama" button
+    # takes a separate, equivalent path (OLLAMA_DEVICE, read by the engine adapter).
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  api:
+    # gpu (default) | cpu — which device the engine adapter starts Ollama on.
+    environment:
+      OLLAMA_DEVICE: gpu

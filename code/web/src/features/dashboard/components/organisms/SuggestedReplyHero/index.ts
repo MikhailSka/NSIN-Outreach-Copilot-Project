@@ -1,0 +1,1 @@
+export { SuggestedReplyHero } from "./SuggestedReplyHero";

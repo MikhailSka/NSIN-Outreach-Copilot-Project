@@ -1,0 +1,66 @@
+[project]
+name = "outreach-copilot-backend"
+version = "0.1.0"
+description = "Outreach Copilot — local-first AI copilot for inbound recruiter outreach (backend)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30",
+    "alembic>=1.14",
+    "httpx>=0.28",
+    "selectolax>=0.3.25",
+    "python-multipart>=0.0.12",
+    "pypdf>=5.1",
+    "python-docx>=1.1",
+    "google-api-python-client>=2.150",
+    "google-auth-oauthlib>=1.2",
+    # SET-2: lets the API start the bundled Ollama container on request (the
+    # "Start Ollama" button) by talking to the mounted Docker socket.
+    "docker>=7.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=6.0",
+    "respx>=0.21",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "aiosqlite>=0.20",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+# Run async fixtures and the tests that depend on them on a single, shared
+# event loop. Session-scoped async DB fixtures (engine) reuse asyncpg
+# connections across function-scoped tests; without a shared loop asyncpg
+# raises "another operation is in progress".
+asyncio_default_fixture_loop_scope = "session"
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["app", "shared", "features", "orchestrator"]
+omit = ["tests/*", "alembic/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true

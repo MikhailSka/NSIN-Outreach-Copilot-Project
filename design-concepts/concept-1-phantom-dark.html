@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Outreach Copilot — Dashboard (Phantom Dark)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #120F1C;
+    --bg-2: #0E0B16;
+    --violet: #AB9FF2;
+    --violet-bright: #7C5CFF;
+    --text: #ECE9FB;
+    --muted: #A39FC9;
+    --muted-2: #807CA8;
+    --glass: rgba(255, 255, 255, 0.04);
+    --glass-2: rgba(255, 255, 255, 0.06);
+    --stroke: rgba(171, 159, 242, 0.18);
+    --stroke-soft: rgba(171, 159, 242, 0.10);
+    --radius-lg: 22px;
+    --radius-md: 18px;
+    --radius-sm: 12px;
+    --shadow-violet: 0 10px 40px -12px rgba(124, 92, 255, 0.55);
+    --shadow-card: 0 18px 50px -28px rgba(0, 0, 0, 0.85);
+
+    /* stage colors */
+    --c-new: #7C5CFF;
+    --c-screen: #38BDF8;
+    --c-conv: #FBBF24;
+    --c-interview: #34D399;
+
+    /* fit dots */
+    --fit-good: #34D399;
+    --fit-maybe: #FBBF24;
+    --fit-low: #6E6A8C;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    background-image:
+      radial-gradient(900px 600px at 88% -10%, rgba(124, 92, 255, 0.22), transparent 60%),
+      radial-gradient(700px 500px at -5% 8%, rgba(171, 159, 242, 0.10), transparent 55%),
+      linear-gradient(180deg, #14101F 0%, var(--bg) 40%, var(--bg-2) 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    min-height: 100vh;
+    letter-spacing: 0.1px;
+  }
+
+  h1, h2, h3, h4, .display { font-family: "Space Grotesk", "Inter", sans-serif; }
+
+  .shell {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 26px 30px 60px;
+  }
+
+  /* ---------------- Header ---------------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 12px 18px;
+    border-radius: var(--radius-md);
+    background: var(--glass);
+    border: 1px solid var(--stroke);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: var(--shadow-card);
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: linear-gradient(140deg, var(--violet-bright), var(--violet));
+    box-shadow: var(--shadow-violet), inset 0 1px 0 rgba(255,255,255,0.35);
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .logo svg { width: 21px; height: 21px; display: block; }
+  .brand .name {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 600; font-size: 18px;
+    letter-spacing: 0.2px;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  .nav {
+    display: flex; align-items: center; gap: 4px;
+    margin-left: 12px;
+  }
+  .nav a {
+    position: relative;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 14px; font-weight: 500;
+    padding: 9px 15px;
+    border-radius: 11px;
+    transition: color .18s ease, background .18s ease;
+  }
+  .nav a:hover { color: var(--text); background: var(--glass-2); }
+  .nav a.active {
+    color: #fff;
+    background: rgba(171, 159, 242, 0.14);
+    box-shadow: inset 0 0 0 1px var(--stroke);
+  }
+  .nav a.active::after {
+    content: "";
+    position: absolute; left: 15px; right: 15px; bottom: 4px; height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--violet-bright), var(--violet));
+    box-shadow: 0 0 10px rgba(124,92,255,0.8);
+  }
+
+  .spacer { flex: 1; }
+
+  .btn-sync {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 600; font-size: 14px;
+    color: #fff;
+    padding: 11px 18px;
+    border: 0; cursor: pointer;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--violet-bright) 0%, var(--violet) 100%);
+    box-shadow: var(--shadow-violet), inset 0 1px 0 rgba(255,255,255,0.3);
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+    white-space: nowrap;
+  }
+  .btn-sync svg { width: 17px; height: 17px; }
+  .btn-sync:hover { transform: translateY(-1px); filter: brightness(1.07); box-shadow: 0 14px 46px -10px rgba(124,92,255,0.7), inset 0 1px 0 rgba(255,255,255,0.35); }
+
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 600; font-size: 14px; color: #fff;
+    background: linear-gradient(140deg, #5B4DBE, #8E7BE8);
+    border: 1px solid rgba(171,159,242,0.45);
+    box-shadow: 0 0 0 3px rgba(171,159,242,0.10);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  /* ---------------- Page heading ---------------- */
+  .page-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin: 30px 4px 18px;
+    gap: 16px; flex-wrap: wrap;
+  }
+  .page-head h1 {
+    font-size: 27px; font-weight: 600; letter-spacing: 0.2px;
+    color: #fff;
+  }
+  .page-head p { color: var(--muted); font-size: 14px; margin-top: 5px; }
+  .pill-live {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12.5px; font-weight: 500; color: var(--muted);
+    background: var(--glass); border: 1px solid var(--stroke);
+    padding: 8px 14px; border-radius: 999px;
+    backdrop-filter: blur(10px);
+  }
+  .dot-live {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #34D399; box-shadow: 0 0 10px #34D399;
+  }
+
+  /* ---------------- Stat cards ---------------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  .stat {
+    position: relative;
+    padding: 20px;
+    border-radius: var(--radius-md);
+    background: var(--glass);
+    border: 1px solid var(--stroke);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .stat::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(140px 90px at 100% 0%, rgba(171,159,242,0.10), transparent 70%);
+    pointer-events: none;
+  }
+  .stat:hover { transform: translateY(-3px); border-color: rgba(171,159,242,0.34); box-shadow: 0 22px 50px -26px rgba(0,0,0,0.9), 0 0 0 1px rgba(171,159,242,0.12); }
+  .stat .ic {
+    width: 42px; height: 42px; border-radius: 13px;
+    display: grid; place-items: center;
+    margin-bottom: 16px;
+    background: rgba(171,159,242,0.12);
+    border: 1px solid var(--stroke);
+    color: var(--violet);
+  }
+  .stat .ic svg { width: 21px; height: 21px; }
+  .stat.alert .ic { background: rgba(124,92,255,0.18); color: #C9BEFF; box-shadow: 0 0 18px -4px rgba(124,92,255,0.55); }
+  .stat .label { font-size: 12.5px; color: var(--muted); font-weight: 500; letter-spacing: 0.3px; text-transform: uppercase; }
+  .stat .num {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 38px; font-weight: 600; line-height: 1.05;
+    margin: 6px 0 8px;
+    color: #fff;
+  }
+  .stat .sub { font-size: 12.5px; color: var(--muted-2); display: flex; align-items: center; gap: 6px; }
+  .trend-up { color: #34D399; font-weight: 600; }
+  .trend-violet { color: var(--violet); font-weight: 600; }
+
+  /* ---------------- Main grid ---------------- */
+  .grid {
+    display: grid;
+    grid-template-columns: 1.62fr 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+
+  .panel {
+    border-radius: var(--radius-lg);
+    background: var(--glass);
+    border: 1px solid var(--stroke);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 22px 14px;
+  }
+  .panel-head h2 { font-size: 17px; font-weight: 600; color: #fff; letter-spacing: 0.2px; }
+  .panel-head .meta { font-size: 12.5px; color: var(--muted); }
+  .seg {
+    display: inline-flex; gap: 2px; padding: 3px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--stroke-soft);
+    border-radius: 11px;
+  }
+  .seg span {
+    font-size: 12px; font-weight: 500; color: var(--muted);
+    padding: 6px 11px; border-radius: 8px; cursor: pointer;
+  }
+  .seg span.on { color: #fff; background: rgba(171,159,242,0.16); box-shadow: inset 0 0 0 1px var(--stroke); }
+
+  /* ---------------- Conversation rows ---------------- */
+  .rows { padding: 4px 10px 12px; }
+  .row {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1.55fr) minmax(0, 1.25fr) auto auto;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 12px;
+    border-radius: 15px;
+    border: 1px solid transparent;
+    transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    cursor: pointer;
+  }
+  .row + .row { margin-top: 2px; }
+  .row:hover {
+    background: rgba(171,159,242,0.06);
+    border-color: var(--stroke);
+    transform: translateX(2px);
+  }
+  .row.featured {
+    background: rgba(124,92,255,0.08);
+    border-color: rgba(124,92,255,0.30);
+  }
+
+  .co-av {
+    width: 44px; height: 44px; border-radius: 13px;
+    display: grid; place-items: center;
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 600; font-size: 14px; color: #fff;
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+    flex-shrink: 0;
+  }
+  .av-p72 { background: linear-gradient(140deg,#3B82F6,#1D4ED8); }
+  .av-won { background: linear-gradient(140deg,#22D3EE,#0891B2); }
+  .av-mil { background: linear-gradient(140deg,#F59E0B,#B45309); }
+  .av-exa { background: linear-gradient(140deg,#EC4899,#9D174D); }
+  .av-inf { background: linear-gradient(140deg,#8B5CF6,#6D28D9); }
+  .av-mbx { background: linear-gradient(140deg,#10B981,#047857); }
+
+  .co-main { min-width: 0; }
+  .co-name {
+    font-weight: 600; font-size: 14.5px; color: #fff;
+    display: flex; align-items: center; gap: 9px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .co-role { font-size: 12.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .rec { min-width: 0; }
+  .rec-name { font-size: 13px; color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec-email { font-size: 12px; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+
+  .col-stage { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.2px;
+    padding: 5px 11px; border-radius: 999px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .badge .d { width: 6px; height: 6px; border-radius: 50%; }
+
+  .b-new      { color: #CFC4FF; background: rgba(124,92,255,0.16); border-color: rgba(124,92,255,0.40); box-shadow: 0 0 14px -4px rgba(124,92,255,0.5); }
+  .b-new .d   { background: var(--c-new); box-shadow: 0 0 8px var(--c-new); }
+  .b-screen   { color: #BFE6FB; background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.40); box-shadow: 0 0 14px -4px rgba(56,189,248,0.45); }
+  .b-screen .d{ background: var(--c-screen); box-shadow: 0 0 8px var(--c-screen); }
+  .b-conv     { color: #FCE3A6; background: rgba(251,191,36,0.13); border-color: rgba(251,191,36,0.38); box-shadow: 0 0 14px -4px rgba(251,191,36,0.42); }
+  .b-conv .d  { background: var(--c-conv); box-shadow: 0 0 8px var(--c-conv); }
+  .b-interview{ color: #B6F0D7; background: rgba(52,211,153,0.13); border-color: rgba(52,211,153,0.38); box-shadow: 0 0 14px -4px rgba(52,211,153,0.42); }
+  .b-interview .d{ background: var(--c-interview); box-shadow: 0 0 8px var(--c-interview); }
+
+  .needs {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #FFD9DE;
+    padding: 3px 9px; border-radius: 999px;
+    background: rgba(244,63,94,0.14);
+    border: 1px solid rgba(244,63,94,0.42);
+    box-shadow: 0 0 14px -4px rgba(244,63,94,0.55);
+  }
+  .needs .pulse {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #FB7185; box-shadow: 0 0 8px #FB7185;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  .col-end { display: flex; align-items: center; gap: 14px; justify-content: flex-end; }
+  .fit-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .fit {
+    width: 11px; height: 11px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.10);
+  }
+  .fit-good { background: var(--fit-good); box-shadow: 0 0 10px var(--fit-good); }
+  .fit-maybe{ background: var(--fit-maybe); box-shadow: 0 0 10px var(--fit-maybe); }
+  .fit-low  { background: var(--fit-low); }
+  .fit-lbl { font-size: 9.5px; color: var(--muted-2); text-transform: uppercase; letter-spacing: 0.4px; }
+  .date { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 46px; text-align: right; }
+
+  .legend {
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 12px 22px 18px;
+    border-top: 1px solid var(--stroke-soft);
+    margin-top: 4px;
+  }
+  .legend .item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); }
+
+  /* ---------------- AI suggested reply ---------------- */
+  .ai-col { display: flex; flex-direction: column; gap: 22px; }
+
+  .ai-card {
+    position: relative;
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    background:
+      linear-gradient(150deg, rgba(124,92,255,0.20), rgba(171,159,242,0.06) 55%, rgba(255,255,255,0.03)),
+      var(--glass);
+    border: 1px solid rgba(171,159,242,0.34);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: 0 24px 60px -26px rgba(124,92,255,0.55), var(--shadow-card);
+    overflow: hidden;
+  }
+  .ai-card::before {
+    content: "";
+    position: absolute; top: -40%; right: -20%;
+    width: 260px; height: 260px;
+    background: radial-gradient(circle, rgba(124,92,255,0.40), transparent 65%);
+    pointer-events: none;
+  }
+  .ai-top { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; position: relative; }
+  .ai-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.4px;
+    color: #fff;
+    padding: 6px 12px; border-radius: 999px;
+    background: linear-gradient(135deg, var(--violet-bright), var(--violet));
+    box-shadow: var(--shadow-violet);
+  }
+  .ai-top h3 { font-size: 16px; font-weight: 600; color: #fff; }
+  .ai-target {
+    display: flex; align-items: center; gap: 11px;
+    padding: 12px; border-radius: 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--stroke-soft);
+    margin-bottom: 16px; position: relative;
+  }
+  .ai-target .co-av { width: 38px; height: 38px; font-size: 13px; border-radius: 11px; }
+  .ai-target .t-name { font-weight: 600; font-size: 13.5px; color: #fff; }
+  .ai-target .t-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  .ai-draft {
+    position: relative;
+    font-size: 13.5px; line-height: 1.7; color: #DEDAF6;
+    padding: 16px 16px 16px 18px;
+    border-radius: 14px;
+    background: rgba(18,15,28,0.55);
+    border: 1px solid var(--stroke);
+    border-left: 3px solid var(--violet);
+  }
+  .ai-draft .greet { color: #fff; font-weight: 500; }
+  .ai-draft .cursor {
+    display: inline-block; width: 2px; height: 15px;
+    background: var(--violet); vertical-align: -2px; margin-left: 1px;
+    box-shadow: 0 0 8px var(--violet);
+    animation: blink 1.1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .ai-actions { display: flex; gap: 10px; margin-top: 18px; position: relative; }
+  .btn {
+    flex: 1;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 600; font-size: 14px;
+    padding: 12px 16px; border-radius: 13px;
+    cursor: pointer; border: 0;
+    transition: transform .15s ease, filter .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn svg { width: 16px; height: 16px; }
+  .btn-edit {
+    color: var(--text);
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--stroke);
+  }
+  .btn-edit:hover { background: rgba(255,255,255,0.09); transform: translateY(-1px); }
+  .btn-send {
+    color: #fff;
+    background: linear-gradient(135deg, var(--violet-bright), var(--violet));
+    box-shadow: var(--shadow-violet), inset 0 1px 0 rgba(255,255,255,0.3);
+  }
+  .btn-send:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .ai-foot { display: flex; align-items: center; gap: 7px; margin-top: 14px; font-size: 11.5px; color: var(--muted-2); position: relative; }
+
+  /* ---------------- Mini insight panel ---------------- */
+  .insight { padding: 20px 22px 22px; }
+  .insight h3 { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .insight .sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+  .ins-row { display: flex; align-items: center; gap: 12px; margin-bottom: 13px; }
+  .ins-row:last-child { margin-bottom: 0; }
+  .ins-lbl { font-size: 12.5px; color: var(--muted); width: 96px; flex-shrink: 0; }
+  .bar { flex: 1; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; }
+  .bar > i {
+    display: block; height: 100%; border-radius: 999px;
+  }
+  .bar .f-new { width: 50%; background: linear-gradient(90deg, var(--violet-bright), var(--violet)); box-shadow: 0 0 12px rgba(124,92,255,0.6); }
+  .bar .f-conv { width: 17%; background: linear-gradient(90deg,#D97706,#FBBF24); }
+  .bar .f-screen { width: 17%; background: linear-gradient(90deg,#0891B2,#38BDF8); }
+  .bar .f-interview { width: 16%; background: linear-gradient(90deg,#059669,#34D399); }
+  .ins-val { font-size: 12.5px; font-weight: 600; color: var(--text); width: 26px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ---------------- Responsive ---------------- */
+  @media (max-width: 1080px) {
+    .grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .nav { display: none; }
+  }
+  @media (max-width: 640px) {
+    .shell { padding: 18px 16px 44px; }
+    .stats { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row { grid-template-columns: 40px 1fr auto; gap: 10px; }
+    .rec, .col-stage { display: none; }
+    .topbar { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+  <div class="shell">
+
+    <!-- ===== Header ===== -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M3 11.5C3 6.5 6.8 3.5 12 3.5s9 3 9 8c0 4.6-3.4 7.3-7.6 7.3-1 0-1.7.5-2.4 1.2l-1.6 1.6c-.5.5-1.4.2-1.4-.5v-1.9C5.2 17.8 3 15.1 3 11.5Z" fill="#fff"/>
+            <circle cx="9" cy="11" r="1.5" fill="#7C5CFF"/>
+            <circle cx="15" cy="11" r="1.5" fill="#7C5CFF"/>
+          </svg>
+        </div>
+        <span class="name">Outreach Copilot</span>
+      </div>
+
+      <nav class="nav">
+        <a href="#" class="active">Dashboard</a>
+        <a href="#">Pipeline</a>
+        <a href="#">Analytics</a>
+        <a href="#">Settings</a>
+      </nav>
+
+      <div class="spacer"></div>
+
+      <button class="btn-sync">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v4h-4"/>
+        </svg>
+        Sync Gmail
+      </button>
+
+      <div class="avatar" title="Mikhail S.">MS</div>
+    </header>
+
+    <!-- ===== Page heading ===== -->
+    <div class="page-head">
+      <div>
+        <h1>Recruiter inbox</h1>
+        <p>Your copilot captured and classified every recruiter that reached out this week.</p>
+      </div>
+      <span class="pill-live"><span class="dot-live"></span>Local-first · last sync 6 min ago</span>
+    </div>
+
+    <!-- ===== Stat cards ===== -->
+    <section class="stats">
+      <div class="stat alert">
+        <div class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="label">Needs reply</div>
+        <div class="num">3</div>
+        <div class="sub"><span class="trend-violet">Action required</span> · oldest 7 days</div>
+      </div>
+
+      <div class="stat">
+        <div class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="label">Active conversations</div>
+        <div class="num">10</div>
+        <div class="sub"><span class="trend-up">▲ 4</span> vs. last week</div>
+      </div>
+
+      <div class="stat">
+        <div class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9h16"/><path d="M9 4v16"/></svg>
+        </div>
+        <div class="label">Captured this week</div>
+        <div class="num">12</div>
+        <div class="sub"><span class="trend-up">▲ 27%</span> inbound volume</div>
+      </div>
+
+      <div class="stat">
+        <div class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <div class="label">Time saved</div>
+        <div class="num">4.2h</div>
+        <div class="sub"><span class="trend-violet">AI drafts</span> · ~21 min / reply</div>
+      </div>
+    </section>
+
+    <!-- ===== Main grid ===== -->
+    <section class="grid">
+
+      <!-- Conversations -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Conversations</h2>
+          </div>
+          <div class="seg">
+            <span class="on">All</span>
+            <span>Needs reply</span>
+            <span>Good fit</span>
+          </div>
+        </div>
+
+        <div class="rows">
+
+          <!-- 1 Point72 (featured) -->
+          <div class="row featured">
+            <div class="co-av av-p72">P7</div>
+            <div class="co-main">
+              <div class="co-name">Point72</div>
+              <div class="co-role">Software Engineer, Enterprise</div>
+            </div>
+            <div class="rec">
+              <div class="rec-name">Marta Jeziak</div>
+              <div class="rec-email">marta.jeziak@point72.com</div>
+            </div>
+            <div class="col-stage">
+              <span class="badge b-new"><span class="d"></span>New</span>
+              <span class="needs"><span class="pulse"></span>Needs reply</span>
+            </div>
+            <div class="col-end">
+              <div class="fit-wrap"><span class="fit fit-good"></span><span class="fit-lbl">Good</span></div>
+              <div class="date">Jun 18</div>
+            </div>
+          </div>
+
+          <!-- 2 Wonderful.ai -->
+          <div class="row">
+            <div class="co-av av-won">W</div>
+            <div class="co-main">
+              <div class="co-name">Wonderful.ai</div>
+              <div class="co-role">Forward Deployed Engineer</div>
+            </div>
+            <div class="rec">
+              <div class="rec-name">via TechTree</div>
+              <div class="rec-email">recruiting@techtree.io</div>
+            </div>
+            <div class="col-stage">
+              <span class="badge b-interview"><span class="d"></span>Interview</span>
+            </div>
+            <div class="col-end">
+              <div class="fit-wrap"><span class="fit fit-good"></span><span class="fit-lbl">Good</span></div>
+              <div class="date">Jun 18</div>
+            </div>
+          </div>
+
+          <!-- 3 Bank Millennium -->
+          <div class="row">
+            <div class="co-av av-mil">BM</div>
+            <div class="co-main">
+              <div class="co-name">Bank Millennium</div>
+              <div class="co-role">Solution Architect</div>
+            </div>
+            <div class="rec">
+              <div class="rec-name">ALTEN — Julia K.</div>
+              <div class="rec-email">j.kowalska@alten.pl</div>
+            </div>
+            <div class="col-stage">
+              <span class="badge b-conv"><span class="d"></span>In conversation</span>
+              <span class="needs"><span class="pulse"></span>Needs reply</span>
+            </div>
+            <div class="col-end">
+              <div class="fit-wrap"><span class="fit fit-maybe"></span><span class="fit-lbl">Maybe</span></div>
+              <div class="date">Jun 17</div>
+            </div>
+          </div>
+
+          <!-- 4 Exadel -->
+          <div class="row">
+            <div class="co-av av-exa">E</div>
+            <div class="co-main">
+              <div class="co-name">Exadel</div>
+              <div class="co-role">Talent Partner outreach</div>
+            </div>
+            <div class="rec">
+              <div class="rec-name">Michalina S.</div>
+              <div class="rec-email">michalina.s@exadel.com</div>
+            </div>
+            <div class="col-stage">
+              <span class="badge b-screen"><span class="d"></span>Screening</span>
+            </div>
+            <div class="col-end">
+              <div class="fit-wrap"><span class="fit fit-maybe"></span><span class="fit-lbl">Maybe</span></div>
+              <div class="date">Jun 15</div>
+            </div>
+          </div>
+
+          <!-- 5 Infosys -->
+          <div class="row">
+            <div class="co-av av-inf">In</div>
+            <div class="co-main">
+              <div class="co-name">Infosys</div>
+              <div class="co-role">Senior Integration Architect</div>
+            </div>
+            <div class="rec">
+              <div class="rec-name">Goldbridge — Ria</div>
+              <div class="rec-email">ria@goldbridge-search.com</div>
+            </div>
+            <div class="col-stage">
+              <span class="badge b-new"><span class="d"></span>New</span>
+              <span class="needs"><span class="pulse"></span>Needs reply</span>
+            </div>
+            <div class="col-end">
+              <div class="fit-wrap"><span class="fit fit-good"></span><span class="fit-lbl">Good</span></div>
+              <div class="date">Jun 12</div>
+            </div>
+          </div>
+
+          <!-- 6 MindBox -->
+          <div class="row">
+            <div class="co-av av-mbx">MB</div>
+            <div class="co-main">
+              <div class="co-name">MindBox</div>
+              <div class="co-role">Backend Engineer · interview invite</div>
+            </div>
+            <div class="rec">
+              <div class="rec-name">Maja K.</div>
+              <div class="rec-email">maja.k@mindbox.dev</div>
+            </div>
+            <div class="col-stage">
+              <span class="badge b-new"><span class="d"></span>New</span>
+            </div>
+            <div class="col-end">
+              <div class="fit-wrap"><span class="fit fit-low"></span><span class="fit-lbl">Low</span></div>
+              <div class="date">Jun 11</div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="legend">
+          <div class="item"><span class="fit fit-good" style="width:9px;height:9px;border-width:1.5px;"></span>Good fit</div>
+          <div class="item"><span class="fit fit-maybe" style="width:9px;height:9px;border-width:1.5px;"></span>Maybe</div>
+          <div class="item"><span class="fit fit-low" style="width:9px;height:9px;border-width:1.5px;"></span>Low</div>
+          <div class="item" style="margin-left:auto;color:var(--muted-2);">Stages · New → Screening → In conversation → Interview</div>
+        </div>
+      </div>
+
+      <!-- AI column -->
+      <div class="ai-col">
+
+        <!-- AI suggested reply -->
+        <div class="ai-card">
+          <div class="ai-top">
+            <span class="ai-tag">✨ AI draft</span>
+            <h3>Suggested reply</h3>
+          </div>
+
+          <div class="ai-target">
+            <div class="co-av av-p72">P7</div>
+            <div>
+              <div class="t-name">Point72 · Marta Jeziak</div>
+              <div class="t-sub">Software Engineer, Enterprise · New</div>
+            </div>
+          </div>
+
+          <div class="ai-draft">
+            <span class="greet">Hi Marta,</span> thanks for reaching out about the Enterprise Software Engineer role at Point72 — I'd be glad to find a time to talk. I'm based in Warsaw and have hands-on experience building integration-heavy backend systems, which lines up well with the role. Would early next week work for a short intro call?<span class="cursor"></span>
+          </div>
+
+          <div class="ai-actions">
+            <button class="btn btn-edit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+              Edit
+            </button>
+            <button class="btn btn-send">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+              Send
+            </button>
+          </div>
+
+          <div class="ai-foot">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#807CA8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+            Drafted locally with your tone · Llama 3 · nothing left your machine
+          </div>
+        </div>
+
+        <!-- Pipeline insight -->
+        <div class="panel">
+          <div class="insight">
+            <h3>Pipeline by stage</h3>
+            <div class="sub">Where your 10 active conversations sit right now</div>
+
+            <div class="ins-row">
+              <span class="ins-lbl">New</span>
+              <div class="bar"><i class="f-new"></i></div>
+              <span class="ins-val">5</span>
+            </div>
+            <div class="ins-row">
+              <span class="ins-lbl">Screening</span>
+              <div class="bar"><i class="f-screen"></i></div>
+              <span class="ins-val">2</span>
+            </div>
+            <div class="ins-row">
+              <span class="ins-lbl">In conversation</span>
+              <div class="bar"><i class="f-conv"></i></div>
+              <span class="ins-val">2</span>
+            </div>
+            <div class="ins-row">
+              <span class="ins-lbl">Interview</span>
+              <div class="bar"><i class="f-interview"></i></div>
+              <span class="ins-val">1</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

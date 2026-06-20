@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+/*
+ * Outreach Copilot design tokens — "Phantom Dark" (Tailwind v4 `@theme`).
+ * A dark-neutral canvas with a SINGLE violet accent and frosted-glass surfaces.
+ * Values mirror design-concepts/ui-kit.html. Inter is loaded via next/font in the
+ * root layout and exposed as `--font-inter`, so `font-sans` resolves to Inter.
+ *
+ * Color discipline: violet is the only accent. Slate/indigo/blue/etc. utilities are
+ * being migrated out of the components in favour of these semantic tokens; the muted
+ * green/amber/rose semantics are used ONLY where the colour carries real meaning
+ * (goal-fit, needs-reply, success).
+ */
+@theme {
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
+
+  /* --- Surfaces --- */
+  --color-bg: #120f1c; /* page background */
+  --color-surface: #1a1726; /* opaque elevated surface (modals, dropdowns, popovers) */
+  --color-surface-2: #221d33; /* hover / nested opaque surface */
+  --color-glass: rgba(255, 255, 255, 0.04); /* translucent frosted-glass card fill */
+  --color-glass-2: rgba(255, 255, 255, 0.06); /* glass hover */
+  --color-inset: rgba(255, 255, 255, 0.05); /* tracks, muted fills, skeletons */
+
+  /* --- Text --- */
+  --color-fg: #ece9fb; /* primary text */
+  --color-fg-soft: #d6d2ec; /* slightly dimmed body text */
+  --color-muted: #a39fc9; /* secondary text */
+  --color-muted-soft: #807ca8; /* tertiary text / placeholders */
+
+  /* --- Lines / borders --- */
+  --color-line: rgba(171, 159, 242, 0.16);
+  --color-line-strong: rgba(171, 159, 242, 0.24);
+
+  /* --- The single accent: violet --- */
+  --color-accent: #ab9ff2;
+  --color-accent-bright: #7c5cff;
+  --color-accent-text: #c6bcff; /* accent-coloured text on dark */
+  --color-accent-soft: rgba(171, 159, 242, 0.12); /* violet-glass fill */
+  --color-accent-soft-2: rgba(171, 159, 242, 0.2);
+
+  /* --- Muted semantics — used ONLY where the colour means something --- */
+  --color-good: #34d399;
+  --color-good-soft: rgba(52, 211, 153, 0.14);
+  --color-warn: #fbbf24;
+  --color-warn-soft: rgba(251, 191, 36, 0.14);
+  --color-bad: #fb7185;
+  --color-bad-soft: rgba(244, 63, 94, 0.14);
+
+  /* --- Legacy `brand` scale repointed at violet, so any stray bg-brand-* stays on-theme --- */
+  --color-brand-50: rgba(171, 159, 242, 0.12);
+  --color-brand-100: rgba(171, 159, 242, 0.2);
+  --color-brand-200: rgba(171, 159, 242, 0.34);
+  --color-brand-300: #c6bcff;
+  --color-brand-400: #b9adf6;
+  --color-brand-500: #ab9ff2;
+  --color-brand-600: #9b8cf0;
+  --color-brand-700: #7c5cff;
+  --color-brand-800: #6a4ee0;
+  --color-brand-900: #5a40c2;
+
+  /* --- Elevation / glow --- */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -18px rgba(0, 0, 0, 0.8);
+  --shadow-pop: 0 18px 50px -24px rgba(0, 0, 0, 0.9), 0 6px 18px rgba(0, 0, 0, 0.55);
+  --shadow-accent:
+    0 10px 30px -10px rgba(124, 92, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+    color: var(--color-fg);
+    background-color: var(--color-bg);
+    min-height: 100vh;
+  }
+
+  /*
+   * The corner violet glow lives on its OWN fixed layer behind all content,
+   * rather than as a `background-attachment: fixed` image on <body>. A fixed
+   * body background composites poorly with the frosted-glass `backdrop-filter`
+   * cards — on hover (when a card repaints/lifts) Chrome leaves faint 1px
+   * seams/lines along their edges. A dedicated fixed layer avoids that.
+   */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--color-bg);
+    background-image:
+      radial-gradient(900px 600px at 88% -10%, rgba(124, 92, 255, 0.22), transparent 60%),
+      radial-gradient(700px 500px at -5% 8%, rgba(171, 159, 242, 0.1), transparent 55%),
+      linear-gradient(180deg, #14101f 0%, var(--color-bg) 42%, #0e0b16 100%);
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: rgba(124, 92, 255, 0.4);
+    color: #fff;
+  }
+
+  /* A quiet violet scrollbar on the dark canvas. */
+  * {
+    scrollbar-color: rgba(171, 159, 242, 0.22) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: rgba(171, 159, 242, 0.22);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(171, 159, 242, 0.34);
+  }
+}
+
+@layer components {
+  /* The default frosted-glass surface (cards, panels). */
+  .glass {
+    background-color: var(--color-glass);
+    backdrop-filter: saturate(150%) blur(14px);
+    -webkit-backdrop-filter: saturate(150%) blur(14px);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-card);
+  }
+  .glass-hover:hover {
+    background-color: var(--color-glass-2);
+    border-color: var(--color-line-strong);
+  }
+  /* The violet gradient accent (primary buttons, AI-card header, active states). */
+  .accent-grad {
+    background-image: linear-gradient(
+      135deg,
+      var(--color-accent-bright) 0%,
+      var(--color-accent) 100%
+    );
+  }
+}

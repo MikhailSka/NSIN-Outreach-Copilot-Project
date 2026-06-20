@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: A4; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: 'Segoe UI', system-ui, sans-serif; color: #1A1426; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; min-height: 297mm; padding: 13mm 17mm 12mm; position: relative; background: #fff; }
+  .kicker { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .kicker .sq { width: 11px; height: 11px; background: #8B5CF6; border-radius: 2px; }
+  .kicker span { font-size: 9pt; font-weight: 700; letter-spacing: 2.5px; color: #6D28D9; text-transform: uppercase; }
+  h1 { font-size: 22pt; font-weight: 800; letter-spacing: -0.3px; color: #17122A; line-height: 1.1; }
+  .subtitle { font-size: 11.5pt; color: #8B5CF6; font-weight: 600; margin-top: 2px; }
+  .ident { font-size: 9.5pt; color: #6A6280; margin-top: 5px; }
+  .rule { height: 3px; background: linear-gradient(90deg, #8B5CF6, #6D28D9 55%, rgba(139,92,246,0) 100%); border-radius: 2px; margin: 9px 0 11px; }
+  h2 { font-size: 12pt; font-weight: 800; color: #6D28D9; margin: 10px 0 4px; }
+  p { font-size: 10pt; line-height: 1.43; text-align: justify; }
+  strong { color: #17122A; font-weight: 700; }
+  .foot { position: absolute; bottom: 8mm; left: 17mm; right: 17mm; display: flex; justify-content: space-between;
+          font-size: 7.5pt; letter-spacing: 1.5px; color: #9A93AD; text-transform: uppercase;
+          border-top: 1px solid #ECE9F5; padding-top: 6px; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="kicker"><div class="sq"></div><span>Projekt zaliczeniowy · NSIN 2025/26</span></div>
+    <h1>Outreach Copilot</h1>
+    <div class="subtitle">Opis projektu — problem, narzędzia, refleksja</div>
+    <div class="ident">Mikhail Skarakhodau · s36022 · Narzędzia Sztucznej Inteligencji 2025/26</div>
+    <div class="rule"></div>
+
+    <h2>Problem</h2>
+    <p>Każda osoba poszukująca pracy lub będąca celem head-huntingu otrzymuje stały, wielokanałowy strumień wiadomości od rekruterów — dominują e-mail i LinkedIn. Rzetelna obsługa jednej wiadomości oznacza zbadanie firmy i stanowiska, ocenę dopasowania, napisanie spersonalizowanej odpowiedzi oraz śledzenie całej konwersacji. W moim własnym przypadku to <strong>~90 minut na wiadomość</strong> (w większości research), przy <strong>~10 wiadomościach tygodniowo</strong> — czyli około <strong>15 godzin tygodniowo</strong>, co jest nierealne przy pracy na pełen etat. W efekcie wartościowe okazje są pomijane lub zbywane pospieszną, ogólnikową odpowiedzią, a całość pozbawiona jest pamięci i metryk: powielone lub zapomniane kontakty i brak wiedzy o tym, co realnie konwertuje (tylko ~33% rozmów posuwa się dalej). To również realna luka rynkowa — spośród <strong>20 przeanalizowanych narzędzi</strong> dla osób szukających pracy żadne nie przechwytuje przychodzącej wiadomości od rekrutera i nie redaguje dopasowanej odpowiedzi; rynek jest w całości nastawiony na działania wychodzące (trackery aplikacji, narzędzia do masowego aplikowania, optymalizatory CV), a wszyscy gracze działają wyłącznie w chmurze i są płatni (8–50 USD/mies.).</p>
+
+    <h2>Narzędzia i rozwiązanie</h2>
+    <p>Outreach Copilot to działający lokalnie asystent, który prowadzi każdą wiadomość przez pięć kroków opartych na AI: <strong>Przechwycenie</strong> (automatyczny odczyt z Gmaila + wklejenie) → <strong>Zrozumienie</strong> (ustrukturyzowana ekstrakcja danych) → <strong>Research</strong> (briefing o firmie i stanowisku z darmowych źródeł internetowych) → <strong>Szkic</strong> (spersonalizowana odpowiedź oparta na moim CV) → <strong>Śledzenie</strong> (pipeline w PostgreSQL + analityka). Stos technologiczny: backend w <strong>Pythonie/FastAPI</strong>, frontend w <strong>Next.js</strong>, baza <strong>PostgreSQL</strong>, całość spakowana w <strong>Docker Compose</strong> (uruchomienie jedną komendą). Kluczową decyzją po stronie AI jest <strong>wymienny dostawca LLM</strong> (Claude / Gemini / lokalny Ollama za jednym interfejsem): model lokalny zapewnia <strong>zerowy koszt</strong> i pełną <strong>prywatność</strong> (dane na urządzeniu), a w razie potrzeby można przełączyć się na płatny model w chmurze dla większych możliwości — dzięki czemu kompromis koszt/prywatność/jakość staje się kwestią konfiguracji, a nie przepisywania kodu. Wybrałem to zamiast (a) zaszycia na sztywno jednego API chmurowego (uzależnienie kosztowe i utrata prywatności), (b) wyłącznie modelu lokalnego (zbyt słaby do researchu) oraz (c) ciężkiego frameworka typu LangChain (nadmiarowy wobec prostego portu i kilku adapterów). Ekstrakcja jest walidowana względem schematu <strong>Pydantic</strong>, więc brakujące pola zwracają wartość pustą (null) zamiast zmyślonej; research korzysta wyłącznie z darmowych źródeł internetowych.</p>
+
+    <h2>Refleksja</h2>
+    <p>System działa od początku do końca: skraca ~90 minut na wiadomość do około <strong>5 minut</strong> przeglądu i drobnej korekty (<strong>~95% mniej</strong>), zamieniając rozproszoną skrzynkę w mierzalny pipeline. Wszystkie <strong>15 wymagań funkcjonalnych</strong> zostało zaimplementowanych, stos jest skonteneryzowany (Docker), zestaw testów (pytest, Vitest, Playwright) przechodzi pomyślnie, a projekt udokumentowano na profesjonalnym poziomie (<strong>TOGAF</strong>: wizja/uzasadnienie biznesowe, 15 wymagań funkcjonalnych, 8 niefunkcjonalnych, 11 decyzji architektonicznych (ADR), model C4 + model danych, rejestr ryzyk, dokumentacja utrzymaniowa). Uczciwe ograniczenia: model językowy — zwłaszcza lokalny — <strong>wciąż może halucynować</strong>; ograniczam i wychwytuję to (walidacja schematem, flagi pewności i braków), ale realnym zabezpieczeniem jest to, że asystent <strong>nigdy nie wysyła wiadomości automatycznie</strong> — każdą odpowiedź sam sprawdzam. LinkedIn nie udostępnia darmowego/legalnego API, więc ten kanał wejścia z założenia opiera się na wklejaniu. Wersja 1 jest przeznaczona dla jednego użytkownika i bez uwierzytelniania, co jest bezpieczne wyłącznie dlatego, że działa lokalnie. Najważniejszą lekcją było właściwe określenie zakresu: przy realnym terminie zbudowanie najpierw rdzenia funkcji obowiązkowych „Must-have” (10 z 15 wymagań) wraz z nagranym demo jako planem awaryjnym okazało się ważniejsze niż liczba funkcji. Dalej (v2): przygotowanie do rozmów rekrutacyjnych i dopasowywanie CV w oparciu o moje własne, śledzone konwersacje.</p>
+
+    <div class="foot"><span>NSIN — Projekt zaliczeniowy</span><span>PJATK · Zarządzanie Informacją · 2025/26</span></div>
+  </div>
+</body>
+</html>

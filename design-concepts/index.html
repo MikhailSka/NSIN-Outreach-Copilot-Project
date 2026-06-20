@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Outreach Copilot — UI Concepts</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg:#0d0d12; --panel:#16161d; --border:#26262f; --text:#e7e7ee; --muted:#9a9aa8; }
+  html, body { height: 100%; }
+  body { font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
+  header { padding: 20px 26px 0; }
+  .title { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; padding: 16px 26px 0; }
+  .tab { display: flex; align-items: center; gap: 9px; padding: 9px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); color: var(--muted); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: all .15s ease; }
+  .tab:hover { color: var(--text); border-color: #3a3a46; }
+  .tab.active { color: #fff; border-color: transparent; background: linear-gradient(135deg, #7c5cff, #ab9ff2); box-shadow: 0 6px 20px -8px rgba(124,92,255,.7); }
+  .swatch { width: 14px; height: 14px; border-radius: 5px; flex: none; }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 26px 12px; }
+  .label { color: var(--muted); font-size: 13px; }
+  .open { color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--border); padding: 7px 13px; border-radius: 9px; transition: all .15s ease; }
+  .open:hover { color: var(--text); border-color: #3a3a46; }
+  .stage { flex: 1; min-height: 0; padding: 0 26px 22px; }
+  .frame-wrap { height: 100%; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="title">Outreach Copilot — UI concepts</div>
+    <div class="sub">Five dashboard directions. Click a tab to preview; “Open full” opens it in its own browser tab.</div>
+  </header>
+  <div class="tabs" id="tabs"></div>
+  <div class="bar"><div class="label" id="label"></div><a class="open" id="openfull" target="_blank" rel="noopener" href="#">Open full ↗</a></div>
+  <div class="stage"><div class="frame-wrap"><iframe id="frame" title="concept preview" src="concept-1-phantom-dark.html"></iframe></div></div>
+  <script>
+    const concepts = [
+      { name: "1 · Phantom Dark", file: "concept-1-phantom-dark.html", desc: "Dark + violet glassmorphism (Phantom)", sw: "linear-gradient(135deg,#7c5cff,#ab9ff2)" },
+      { name: "2 · Material Light", file: "concept-2-material-light.html", desc: "Clean light, Google Material accents", sw: "#1a73e8" },
+      { name: "3 · Aurora", file: "concept-3-aurora.html", desc: "Vibrant light, frosted glass on a gradient mesh", sw: "linear-gradient(135deg,#7c3aed,#db2777)" },
+      { name: "4 · Sidebar Pro", file: "concept-4-sidebar-pro.html", desc: "Sidebar app-shell, Linear/Vercel restraint", sw: "#6366f1" },
+      { name: "5 · Midnight Emerald", file: "concept-5-midnight-emerald.html", desc: "Dark + emerald, a cooler alternative", sw: "linear-gradient(135deg,#34d399,#2dd4bf)" },
+    ];
+    const tabs = document.getElementById("tabs");
+    const frame = document.getElementById("frame");
+    const openfull = document.getElementById("openfull");
+    const label = document.getElementById("label");
+    function select(i) {
+      frame.src = concepts[i].file;
+      openfull.href = concepts[i].file;
+      label.textContent = concepts[i].desc;
+      [...tabs.children].forEach((t, j) => t.classList.toggle("active", j === i));
+    }
+    concepts.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.className = "tab" + (i === 0 ? " active" : "");
+      b.innerHTML = '<span class="swatch" style="background:' + c.sw + '"></span>' + c.name;
+      b.onclick = () => select(i);
+      tabs.appendChild(b);
+    });
+    select(0);
+  </script>
+</body>
+</html>

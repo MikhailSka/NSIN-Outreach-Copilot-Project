@@ -1,0 +1,98 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: outreach
+      POSTGRES_PASSWORD: outreach
+      POSTGRES_DB: outreach
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U outreach -d outreach"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://outreach:outreach@db:5432/outreach
+      # SET-2 "Start Ollama" button: the API can boot the bundled Ollama container
+      # on the compose network via the mounted Docker socket below. These name the
+      # compose network/volume to attach it to and the in-network URL the API then
+      # reaches it on (Docker DNS resolves the container name on a user network).
+      OLLAMA_COMPOSE_NETWORK: code_default
+      OLLAMA_DATA_VOLUME: code_ollama_data
+      OLLAMA_INTERNAL_URL: http://ollama:11434
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      # Lets the API control Docker (start the bundled Ollama on demand). This
+      # grants the container Docker access — acceptable for a local-first dev tool.
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  web:
+    build:
+      context: ./web
+      target: dev
+    environment:
+      API_INTERNAL_BASE: http://api:8000
+      NEXT_PUBLIC_API_BASE: http://localhost:8000
+      # Serve a PRODUCTION build, not `next dev`. In dev mode Next.js rotates
+      # Server Action IDs on every recompile, so a tab left open across a rebuild
+      # hits "Failed to find Server Action" (404) on the next click. A production
+      # build has stable action IDs and no hot-reload churn. NODE_ENV=production is
+      # also required for `next build` to succeed (the dev image bakes
+      # development). To hot-reload while developing instead, drop NODE_ENV and use
+      # `command: pnpm dev`.
+      NODE_ENV: production
+    command: sh -c "pnpm build && pnpm start"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+
+  # Local, free LLM (FR-14 / NFR-01). The api reaches it at http://ollama:11434.
+  # CPU inference by default; pass a GPU through in docker-compose.override.yml to
+  # use the host's accelerator. The model is pulled once by the `ollama-pull`
+  # one-shot service and persisted in the `ollama_data` volume.
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # One-shot: pull the default model into the running Ollama server, then exit.
+  # Re-running `docker compose up` is cheap once the model is in the volume.
+  ollama-pull:
+    image: ollama/ollama
+    depends_on:
+      ollama:
+        condition: service_started
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "sleep 3 && ollama pull qwen2.5:1.5b"]
+    restart: "no"
+
+volumes:
+  pgdata:
+  ollama_data:
